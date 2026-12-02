@@ -523,6 +523,41 @@
       let refillTimer = null;
       let lastError = null;
 
+      function updateFavCount() {
+        favCount.textContent = savedItems.length;
+      }
+
+      function updateLoadingText() {
+        const s = strings[currentLang];
+        if (queue.length >= MAX_QUEUE_SIZE) {
+          loadingStatus.textContent = s.ready;
+        } else if (queue.length > 0) {
+          loadingStatus.textContent = s.loading + " (" + queue.length + "/" + MAX_QUEUE_SIZE + ")";
+        } else if (apiState === "error") {
+          loadingStatus.textContent = s.connectionError;
+        } else if (apiState === "ended" || (!hasMorePages && !candidatePool.length && !inFlight)) {
+          loadingStatus.textContent = s.endChannel;
+        } else {
+          loadingStatus.textContent = s.loading;
+        }
+      }
+
+      function updateUIStrings() {
+        const s = strings[currentLang];
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+        document.getElementById("page-title").textContent = s.title;
+        document.getElementById("start-brand").textContent = s.brand;
+        document.getElementById("start-subtitle").innerHTML = s.subtitle;
+        playButton.textContent = s.startBtn;
+        langLabel.textContent = s.langToggle;
+        document.getElementById("modal-saved-title").textContent = s.savedModalTitle;
+        document.getElementById("modal-info-title").textContent = s.infoModalTitle;
+        infoBodyContent.innerHTML = s.infoText;
+        updateLoadingText();
+      }
+
+
       function safeHttpUrl(value) {
         if (typeof value !== "string" || !value.trim()) return "";
         try {
