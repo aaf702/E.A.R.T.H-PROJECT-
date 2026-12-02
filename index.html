@@ -591,7 +591,9 @@
 
       function cleanDisplayText(value) {
         return String(value || "")
-          .replace(/(?:https?:\/\/|www\.)[^\s<>()]+/gi, "")
+          .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+          .replace(/\[([^\]]+)\]\(\s*<?https?:\/\/[^)]*>?\s*\)/gi, "$1")
+          .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "")
           .replace(/[ \t]+\n/g, "\n")
           .replace(/\n{3,}/g, "\n\n")
           .replace(/[ \t]{2,}/g, " ")
@@ -856,7 +858,7 @@
         const caption = document.createElement('div');
         caption.className = 'caption';
 
-        const descriptionText = item.description || item.title || item.type || '';
+        const descriptionText = cleanDisplayText(item.description || item.title || item.type || '');
         caption.textContent = descriptionText;
 
         captionBox.append(caption);
@@ -1044,7 +1046,7 @@
             const description = document.createElement('div');
             description.className = 'saved-title';
             description.style.fontWeight = 'normal';
-            description.textContent = item.description;
+            description.textContent = cleanDisplayText(item.description);
             info.append(description);
           }
 
