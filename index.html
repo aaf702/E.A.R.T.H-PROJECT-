@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e4e7e1">
+  <title id="page-title">E.A.R.T.H. — Random Visual Archive</title>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --screen-bg: #e6e8e2;
+      --screen-text: #222623;
+      --card-bg: #ffffff;
+      --border-color: #cbd2cb;
+      --ease: cubic-bezier(.2, .75, .25, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: clamp(10px, 2.5vw, 28px);
+      background: radial-gradient(ellipse at 50% 46%, #2b302c 0%, #111412 100%);
+      color: var(--screen-text);
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .monitor {
+      position: relative;
+      isolation: isolate;
+      width: min(100%, 920px);
+      height: min(84vh, 620px);
+      min-height: min(420px, 75vh);
+      padding: clamp(14px, 2vw, 24px);
+      border: 2px solid #333935;
+      border-radius: 42px / 32px;
+      background: linear-gradient(145deg, #1d211f, #0d0f0e);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .7), inset 0 2px 4px rgba(255, 255, 255, .1);
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      isolation: isolate;
+      border: 2px solid rgba(0, 0, 0, .15);
+      border-radius: 32px / 24px;
+      background: radial-gradient(ellipse at 50% 43%, #f0f2ed 0%, var(--screen-bg) 70%, #d3d7cf 100%);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, .12), inset 0 0 4px rgba(0, 0, 0, .25);
+    }
+
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        linear-gradient(to bottom, transparent 0 50%, rgba(0, 0, 0, .02) 50% 100%),
+        radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, .15) 100%);
+      background-size: 100% 4px, 100% 100%;
+    }
+
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2.4vh, 22px);
+      padding: 22px;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 40%, #f0f2ed, #d8dcd4);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .5s var(--ease), visibility .5s;
+    }
+
+    .start-overlay.dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .earth-mark {
+      width: clamp(54px, 8vw, 76px);
+      aspect-ratio: 1;
+      object-fit: cover;
+      border: 1px solid rgba(32, 38, 33, .4);
+      border-radius: 50%;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+    }
+
+    .brand {
+      color: #171b18;
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 700;
+      letter-spacing: .2em;
+    }
+
+    .subtitle {
+      max-width: 38ch;
+      color: #4d554e;
+      font-size: clamp(11px, 1.6vw, 13px);
+      line-height: 1.6;
+    }
+
+    .start-btn {
+      padding: 10px 20px;
+      border: 1px solid #fff;
+      border-right-color: #777;
+      border-bottom-color: #777;
+      background: #c8ccc4;
+      color: #1c211e;
+      font: 700 11px "Courier New", Courier, monospace;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    }
+    .start-btn:active { transform: translate(1px, 1px); }
+
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: rgba(20, 24, 21, 0.75);
+      backdrop-filter: blur(2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s;
+    }
+
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+
+    .modal-box {
+      background: #e4e7e1;
+      border: 2px solid #333;
+      width: 100%;
+      max-width: 480px;
+      max-height: 80%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      color: #222;
+      border-radius: 6px;
+    }
+
+    .modal-header {
+      background: #364238;
+      color: #fff;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 11px;
+    }
+
+    .modal-close {
+      background: #b52; border: none; color: #fff; cursor: pointer; padding: 2px 6px; font-weight: bold;
+    }
+
+    .modal-body {
+      padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 320px; font-size: 11px; line-height: 1.5;
+    }
+
+    .saved-item-row {
+      display: flex; align-items: center; gap: 10px; background: #f5f7f3; padding: 6px; border: 1px solid #b5bab2; border-radius: 3px;
+    }
+
+    .saved-thumb { width: 42px; height: 42px; object-fit: cover; border: 1px solid #888; }
+    .saved-info { flex-grow: 1; overflow: hidden; }
+    .saved-title { font-weight: bold; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111; }
+    .saved-title a { color: inherit; text-decoration: none; }
+    .saved-title a:hover { text-decoration: underline; }
+    .saved-remove {
+      background: #d4d8d0; border: 1px solid #889088; color: #7a1f1f; cursor: pointer;
+      font: 700 11px "Courier New", Courier, monospace; padding: 2px 6px;
+    }
+
+    .content {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 8px;
+      padding: clamp(16px, 3.5vw, 32px) clamp(20px, 5vw, 50px) clamp(14px, 2.5vw, 22px);
+    }
+
+    .image-stage { position: relative; min-height: 0; overflow: hidden; cursor: pointer; display: grid; place-items: center; }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transform: scale(.992);
+      transition: opacity .45s var(--ease), transform .6s var(--ease);
+      will-change: opacity;
+    }
+
+    .slide.active { opacity: 1; transform: scale(1); }
+
+    .wiki-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: clamp(10px, 1.8vw, 16px);
+      max-width: min(92%, 580px);
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .08);
+      border-radius: 2px;
+    }
+
+    .photo-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      max-height: min(34vh, 240px);
+    }
+
+    .photo {
+      display: block;
+      max-width: 100%;
+      max-height: min(34vh, 240px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .caption-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .caption {
+      color: #202421;
+      font-size: clamp(11px, 1.5vw, 13px);
+      line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .caption a {
+      color: #0645ad;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .caption a:hover { text-decoration: underline; }
+
+    .wiki-icon-link {
+      flex: 0 0 auto;
+      color: #555;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px;
+    }
+    .wiki-icon-link svg { width: 14px; height: 14px; fill: currentColor; }
+
+    .ambient-card {
+      display: flex; flex-direction: column; align-items: center; gap: 10px; color: rgba(40, 48, 42, .75); text-align: center;
+    }
+    .ambient-symbol { width: 64px; height: 64px; display: grid; place-items: center; border: 1px solid rgba(40, 48, 42, .25); border-radius: 50%; font-size: 26px; }
+    .ambient-name { font-size: 11px; letter-spacing: .15em; }
+    .ambient-detail { font-size: 9px; letter-spacing: .08em; opacity: .7; }
+
+    .footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 32px; color: #3b423c; font-size: 11px; font-weight: bold;
+    }
+    .footer-brand { display: inline-flex; align-items: center; gap: 8px; }
+    .signal-dot { width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; border: 1px solid #444; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+
+    .action-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .retro-action-btn {
+      background: #d4d8d0; border: 1px solid #889088; border-right-color: #444; border-bottom-color: #444;
+      color: #1c211e; padding: 4px 7px; font: 700 10px "Courier New", Courier, monospace; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px; box-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+      min-width: 28px; height: 26px;
+    }
+    .retro-action-btn svg {
+      width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .retro-action-btn:hover { background: #e0e4dc; }
+    .retro-action-btn:active { transform: translate(1px, 1px); }
+    .btn-label { font-size: 10px; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+  <main class="monitor" aria-label="E.A.R.T.H. vintage monitor display">
+    <section class="screen" aria-label="Random visual archive">
+
+      <!-- Saved Modal -->
+      <div class="modal-overlay" id="saved-modal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <span id="modal-saved-title">📁 SAVED ARCHIVE</span>
+            <button class="modal-close" id="close-modal">✕</button>
+          </div>
+          <div class="modal-body" id="saved-items-container"></div>
+        </div>
+      </div>
+
+      <!-- Info Modal -->
+      <div class="modal-overlay" id="info-modal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <span id="modal-info-title">ℹ SYSTEM INFO</span>
+            <button class="modal-close" id="close-info-modal">✕</button>
+          </div>
+          <div class="modal-body" id="info-body-content"></div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="image-stage" id="image-stage" aria-live="polite" title="Double click to skip">
+          <div class="slide active" id="slide-a">
+            <div class="ambient-card" aria-hidden="true">
+              <div class="ambient-symbol">◉</div>
+              <div class="ambient-name">E.A.R.T.H. ARCHIVE</div>
+              <div class="ambient-detail">A WINDOW INTO THE UNEXPECTED</div>
+            </div>
+          </div>
+          <div class="slide" id="slide-b"></div>
+        </div>
+
+        <footer class="footer">
+          <div class="footer-brand">
+            <img src="https://raw.githubusercontent.com/starr702/E.A.R.T.H-ARCHIVE/main/Earth.gif" alt="Earth" class="signal-dot" aria-hidden="true">
+            <span id="loading-status">loading...</span>
+            <button id="info-btn" type="button" class="retro-action-btn" title="Queue info">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            </button>
+          </div>
+
+          <div class="action-btns">
+            <button id="prev-btn" type="button" class="retro-action-btn" title="Previous Image">
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button id="skip-btn" type="button" class="retro-action-btn" title="Skip to Next">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button id="pause-btn" type="button" class="retro-action-btn" title="Pause / Resume">
+              <svg id="pause-icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+            <button id="save-btn" type="button" class="retro-action-btn" title="Save to archive">
+              <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            </button>
+            <button id="fav-btn" type="button" class="retro-action-btn" title="View Saved">
+              <svg viewBox="0 0 24 24" style="fill:currentColor;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span id="fav-count" class="btn-label">0</span>
+            </button>
+            <button id="lang-btn" type="button" class="retro-action-btn" title="Switch Language">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span id="lang-label" class="btn-label">AR</span>
+            </button>
+          </div>
+        </footer>
+      </div>
+
+      <div class="start-overlay" id="start-overlay">
+        <img src="https://raw.githubusercontent.com/starr702/E.A.R.T.H-ARCHIVE/main/Earth.gif" alt="Earth" class="earth-mark" aria-hidden="true">
+        <h1 class="brand" id="start-brand">E.A.R.T.H.</h1>
+        <p class="subtitle" id="start-subtitle">
+          Random Wikipedia Visual Experience<br>
+          Quiet visuals from the world around us.
+        </p>
+        <button class="start-btn" id="play-btn" type="button">
+          PRESS [SPACE] OR CLICK TO START
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <audio id="bg-music" loop preload="auto">
+    <source src="https://raw.githubusercontent.com/starr702/E.A.R.T.H-ARCHIVE/main/Coloured%20Candles.mb3.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- NOTE: the old <script src=".../transformers@2.6.0"> tag was removed.
+       The library is now loaded with a dynamic ES import inside loadAI(). -->
+
+  <script>
+    (() => {
+      'use strict';
+
+      const audio = document.getElementById('bg-music');
+      const overlay = document.getElementById('start-overlay');
+      const playButton = document.getElementById('play-btn');
+      const loadingStatus = document.getElementById('loading-status');
+      const saveBtn = document.getElementById('save-btn');
+      const favBtn = document.getElementById('fav-btn');
+      const favCount = document.getElementById('fav-count');
+      const pauseBtn = document.getElementById('pause-btn');
+      const pauseIcon = document.getElementById('pause-icon');
+      const prevBtn = document.getElementById('prev-btn');
+      const skipBtn = document.getElementById('skip-btn');
+      const infoBtn = document.getElementById('info-btn');
+      const langBtn = document.getElementById('lang-btn');
+      const langLabel = document.getElementById('lang-label');
+      const stage = document.getElementById('image-stage');
+
+      const savedModal = document.getElementById('saved-modal');
+      const closeModal = document.getElementById('close-modal');
+      const savedContainer = document.getElementById('saved-items-container');
+
+      const infoModal = document.getElementById('info-modal');
+      const closeInfoModal = document.getElementById('close-info-modal');
+      const infoBodyContent = document.getElementById('info-body-content');
+
+      const slides = [
+        document.getElementById('slide-a'),
+        document.getElementById('slide-b')
+      ];
+
+      let currentLang = 'en';
+
+      const strings = {
+        en: {
+          title: "E.A.R.T.H. — Random Visual Archive",
+          brand: "E.A.R.T.H.",
+          subtitle: "Random Wikipedia Visual Experience<br>Quiet visuals from the world around us.",
+          startBtn: "PRESS [SPACE] OR CLICK TO START",
+          ready: "Ready",
+          loading: "loading...",
+          aiLoading: "loading AI model...",
+          savedModalTitle: "📁 SAVED ARCHIVE",
+          infoModalTitle: "ℹ SYSTEM INFO",
+          noSaved: "No saved items yet.",
+          caption: "Visual archive entry from Wikipedia.",
+          captionCommons: "Featured picture from Wikimedia Commons.",
+          infoText: `
+            <p><strong>What is this status counter?</strong></p>
+            <p>It shows the background buffer queue (e.g., <code>loading... (5/12)</code>).</p>
+            <p>The system pre-fetches high-resolution images from Wikipedia and Wikimedia Commons featured pictures, then an AI model (CLIP) checks each one so people, maps, logos and diagrams are dropped before they reach the screen.</p>
+            <p>When it shows <strong>Ready</strong>, the queue is full.</p>
+          `,
+          langToggle: "AR"
+        },
+        ar: {
+          title: "E.A.R.T.H. — أرشيف البصريات العشوائي",
+          brand: "E.A.R.T.H.",
+          subtitle: "تجربة بصرية عشوائية من ويكيبيديا<br>لقطات هادئة من عالمنا ومحيطنا.",
+          startBtn: "اضغط [مفتاح المسافة] أو انقر للبدء",
+          ready: "جاهز",
+          loading: "تحميل...",
+          aiLoading: "تحميل نموذج الذكاء الاصطناعي...",
+          savedModalTitle: "📁 الأرشيف المحفوظ",
+          infoModalTitle: "ℹ معلومات النظام",
+          noSaved: "لا توجد عناصر محفوظة حتى الآن.",
+          caption: "أرشيف ويكيبيديا البصري العشوائي",
+          captionCommons: "صورة مميزة من ويكيميديا كومنز",
+          infoText: `
+            <p><strong>ما هو عداد التحميل؟</strong></p>
+            <p>يوضح حالة الطابور الخلفي (مثلاً: <code>تحميل... (5/12)</code>).</p>
+            <p>يجلب النظام صوراً عالية الدقة من ويكيبيديا ومن الصور المميزة في ويكيميديا كومنز، ثم يفحص نموذج ذكاء اصطناعي (CLIP) كل صورة ويستبعد الأشخاص والخرائط والشعارات والمخططات قبل ظهورها.</p>
+            <p>عندما يظهر <strong>جاهز</strong>، يكون الطابور ممتلئاً.</p>
+          `,
+          langToggle: "EN"
+        }
+      };
+
+      const SLIDE_INTERVAL = 7000;
+      const MAX_QUEUE_SIZE = 12;
+      const MAX_CONCURRENT_FETCHES = 3;
+      const REQUEST_TIMEOUT_MS = 10000;
+      const MAX_CANDIDATES_PER_WORKER = 14;
+      const AI_WAIT_MS = 45000;
+
+      const queue = [];
+      const seenKeys = new Set();
+      const history = [];
+      let historyIndex = -1;
+
+      let savedItems = [];
+      try { savedItems = JSON.parse(localStorage.getItem('earth_saved_items') || '[]'); } catch (e) { savedItems = []; }
+
+      let classifier = null;
+      let aiState = 'idle';          // idle | loading | ready | failed
+      let aiReady = null;            // promise
+      let epoch = 0;                 // bumped when language changes so stale fetches are dropped
+      let inFlight = 0;
+      let isPlaying = false;
+      let isPaused = false;
+      let isAdvancing = false;
+      let timer = null;
+      let activeSlide = slides[0];
+      let currentItem = null;
+      let refillTimer = null;
+
+      /* ---------- UI helpers ---------- */
+
+      function updateFavCount() { favCount.textContent = savedItems.length; }
+      updateFavCount();
+
+      function updateUIStrings() {
+        const s = strings[currentLang];
+        document.getElementById('page-title').textContent = s.title;
+        document.getElementById('start-brand').textContent = s.brand;
+        document.getElementById('start-subtitle').innerHTML = s.subtitle;
+        playButton.textContent = s.startBtn;
+        langLabel.textContent = s.langToggle;
+        document.getElementById('modal-saved-title').textContent = s.savedModalTitle;
+        document.getElementById('modal-info-title').textContent = s.infoModalTitle;
+        infoBodyContent.innerHTML = s.infoText;
+        updateLoadingText();
+      }
+      infoBodyContent.innerHTML = strings.en.infoText;
+
+      function updateLoadingText() {
+        const s = strings[currentLang];
+        if (aiState === 'loading' && queue.length === 0) {
+          loadingStatus.textContent = s.aiLoading;
+        } else if (queue.length < MAX_QUEUE_SIZE) {
+          loadingStatus.textContent = `${s.loading} (${queue.length}/${MAX_QUEUE_SIZE})`;
+        } else {
+          loadingStatus.textContent = s.ready;
+        }
+      }
+
+      /* ---------- Search topics ---------- */
+
+      const visualCategoriesEn = [
+        'nebula', 'galaxy', 'mountain range', 'waterfall', 'coral reef', 'aurora',
+        'botanical garden', 'wildlife', 'historic architecture', 'ancient temple',
+        'sculpture', 'macro photography', 'forest landscape', 'ocean wave', 'canyon',
+        'glacier', 'volcano', 'crystal', 'archaeological site', 'national park',
+        'desert dunes', 'lake sunrise', 'butterfly', 'flower', 'bird', 'cathedral interior',
+        'island', 'cave', 'milky way', 'tide pool'
+      ];
+
+      const visualCategoriesAr = [
+        'سديم', 'مجرة', 'جبل', 'شلال', 'شعب مرجانية', 'شفق قطبي',
+        'حديقة نباتية', 'عمارة تاريخية', 'معبد أثري', 'تمثال', 'غابة', 'محيط',
+        'بركان', 'بلورة', 'موقع أثري', 'محمية طبيعية', 'صحراء', 'كثبان رملية',
+        'فراشة', 'زهرة', 'طائر', 'كهف', 'جزيرة', 'بحيرة'
+      ];
+
+      /* ---------- Text filtering (word-boundary aware) ---------- */
+
+      const peopleRegexEn = /\b(born|died)\b[^.]{0,60}\b(1[0-9]{3}|20[0-9]{2})\b|\b(politician|actor|actress|footballer|singer|musician|novelist|biography|president|prime minister|minister|officer|assassination|murder)\b/i;
+      const peopleCategoryRegex = /(births|deaths|living people|مواليد|وفيات)/i;
+      const blockedTermsAr = ['مواليد', 'وفيات', 'سياسي', 'ممثل', 'لاعب', 'مغني', 'روائي', 'سيرة ذاتية', 'رئيس', 'وزير', 'اغتيال', 'قتل'];
+
+      const BAD_FILE_WORDS = /(^|[\s_\-.()])(map|maps|flag|logo|coat|arms|locator|location|diagram|icon|symbol|seal|signature|chart|graph|poster|cover|screenshot|portrait|plan|emblem|banner|infobox|stub|crest)([\s_\-.()]|$)/i;
+
+      function textLooksLikePerson(page) {
+        const title = (page.title || '');
+        const extract = (page.extract || '');
+        const cats = (page.categories || []).map(c => c.title || '').join(' ');
+        if (peopleCategoryRegex.test(cats)) return true;
+        if (currentLang === 'ar') {
+          const full = `${title} ${extract}`;
+          return blockedTermsAr.some(t => full.includes(t));
+        }
+        return peopleRegexEn.test(`${title}. ${extract}`);
+      }
+
+      function fileNameLooksBad(name) {
+        if (!name) return false;
+        if (/\.(svg|gif|tif|tiff)$/i.test(name)) return true;
+        return BAD_FILE_WORDS.test(name);
+      }
+
+      function sizeLooksGood(w, h) {
+        if (!w || !h) return false;
+        if (w < 900 || h < 500) return false;
+        const ratio = w / h;
+        return ratio >= 0.55 && ratio <= 2.6;
+      }
+
+      /* ---------- AI: CLIP zero-shot image classification ---------- */
+
+      // Things we WANT to see
+      const GOOD_LABELS = [
+        'a landscape photo of mountains, valleys or hills',
+        'a photo of the ocean, a beach or the sea',
+        'a photo of a forest, trees or a jungle',
+        'a photo of a waterfall, river or lake',
+        'a photo of the night sky, stars, a nebula or a galaxy',
+        'an aurora or a dramatic sunset sky',
+        'a close-up photo of a flower, plant or insect',
+        'a photo of a wild animal or a bird in nature',
+        'a photo of a coral reef or underwater scene',
+        'a photo of a volcano, glacier or desert',
+        'a photo of historic architecture, a temple or a castle',
+        'a photo of a sculpture, artwork or ancient artifact',
+        'a photo of a crystal or mineral'
+      ];
+
+      // Things we do NOT want to see
+      const BAD_LABELS = [
+        'a photo of a person',
+        'a portrait of a face',
+        'a group of people or a crowd',
+        'a photo of a soldier or a military scene',
+        'a map',
+        'a flag, logo or coat of arms',
+        'a diagram, chart or infographic',
+        'a page of text or a document',
+        'a screenshot or a user interface',
+        'a cartoon or an illustration of a person',
+        'a car, vehicle or an aircraft',
+        'a tiny object on a plain white background',
+        'a photo of a modern city street or a building facade with people'
+      ];
+
+      const ALL_LABELS = GOOD_LABELS.concat(BAD_LABELS);
+      const BAD_SET = new Set(BAD_LABELS);
+
+      const BAD_SUM_LIMIT = 0.30;    // total probability on unwanted labels
+      const GOOD_SUM_MIN = 0.55;     // total probability needed on wanted labels
+      const PERSON_LIMIT = 0.12;     // any of the person-ish labels above this => reject
+
+      const PERSON_LABELS = new Set([
+        'a photo of a person', 'a portrait of a face', 'a group of people or a crowd',
+        'a photo of a soldier or a military scene', 'a cartoon or an illustration of a person'
+      ]);
+
+      async function loadAI() {
+        aiState = 'loading';
+        updateLoadingText();
+        try {
+          const mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+          mod.env.allowLocalModels = false;
+          classifier = await mod.pipeline('zero-shot-image-classification', 'Xenova/clip-vit-base-patch32', { quantized: true });
+          aiState = 'ready';
+        } catch (e) {
+          console.warn('AI model failed to load, using rule-based filtering only.', e);
+          aiState = 'failed';
+        }
+        updateLoadingText();
+      }
+
+      // CLIP runs one image at a time so 3 parallel workers don't freeze the page.
+      let aiChain = Promise.resolve();
+      function classify(url) {
+        const run = aiChain.then(() => classifier(url, ALL_LABELS, { hypothesis_template: 'This is {}.' }));
+        aiChain = run.catch(() => {});
+        return run;
+      }
+
+      async function aiImageCheck(imageUrl) {
+        if (!classifier) return { ok: true, tag: null };
+        try {
+          const results = await classify(imageUrl);
+          let good = 0, bad = 0, personMax = 0;
+          let topGood = null;
+          for (const r of results) {
+            if (BAD_SET.has(r.label)) {
+              bad += r.score;
+              if (PERSON_LABELS.has(r.label)) personMax = Math.max(personMax, r.score);
+            } else {
+              good += r.score;
+              if (!topGood || r.score > topGood.score) topGood = r;
+            }
+          }
+          const ok = bad <= BAD_SUM_LIMIT && personMax <= PERSON_LIMIT && good >= GOOD_SUM_MIN;
+          return { ok, tag: topGood ? topGood.label : null };
+        } catch (err) {
+          console.warn('classify error', err);
+          return { ok: true, tag: null };
+        }
+      }
+
+      /* ---------- Network helpers ---------- */
+
+      function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+      function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+      async function fetchJson(url) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+        try {
+          const response = await fetch(url, { signal: controller.signal, mode: 'cors' });
+          if (!response.ok) throw new Error('API error');
+          return await response.json();
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      async function decodeImage(url) {
+        const image = new Image();
+        image.decoding = 'async';
+        image.crossOrigin = 'anonymous';
+        image.src = url;
+        if (typeof image.decode === 'function') {
+          await image.decode();
+        } else {
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error('Image failed'));
+          });
+        }
+        return image;
+      }
+
+      /* ---------- Source 1: Wikipedia articles ---------- */
+
+      async function fetchWikipediaCandidate() {
+        const list = currentLang === 'ar' ? visualCategoriesAr : visualCategoriesEn;
+        const term = pick(list);
+        const domain = currentLang === 'ar' ? 'ar.wikipedia.org' : 'en.wikipedia.org';
+
+        const params = new URLSearchParams({
+          action: 'query',
+          generator: 'search',
+          gsrsearch: term,
+          gsrnamespace: '0',
+          gsrlimit: '20',
+          gsroffset: String(Math.floor(Math.random() * 40)),
+          prop: 'pageimages|categories|extracts',
+          piprop: 'thumbnail|original|name',
+          pithumbsize: '1100',
+          exintro: '1',
+          explaintext: '1',
+          exchars: '500',
+          exlimit: 'max',
+          cllimit: 'max',
+          clshow: '!hidden',
+          format: 'json',
+          formatversion: '2',
+          origin: '*'
+        });
+
+        const data = await fetchJson(`https://${domain}/w/api.php?` + params.toString());
+        const pages = data && data.query && data.query.pages;
+        if (!pages || pages.length === 0) return null;
+
+        // Pre-filter cheaply (no AI yet), then pick randomly among survivors.
+        const survivors = pages.filter(p =>
+          p && p.title && p.thumbnail && p.thumbnail.source &&
+          !seenKeys.has('w:' + p.title) &&
+          !fileNameLooksBad(p.pageimage) &&
+          sizeLooksGood((p.original && p.original.width) || 0, (p.original && p.original.height) || 0) &&
+          !textLooksLikePerson(p)
+        );
+        if (survivors.length === 0) return null;
+
+        const page = pick(survivors);
+        seenKeys.add('w:' + page.title);
+
+        const imageUrl = page.thumbnail.source;
+        const verdict = await aiImageCheck(imageUrl);
+        if (!verdict.ok) return null;
+
+        await decodeImage(imageUrl);
+
+        return {
+          title: page.title,
+          imageUrl,
+          url: `https://${domain}/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`,
+          source: 'wikipedia',
+          tag: verdict.tag
+        };
+      }
+
+      /* ---------- Source 2: Wikimedia Commons featured pictures ---------- */
+
+      async function fetchCommonsCandidate() {
+        const term = pick(visualCategoriesEn);
+
+        const params = new URLSearchParams({
+          action: 'query',
+          generator: 'search',
+          gsrsearch: `incategory:"Featured pictures on Wikimedia Commons" ${term}`,
+          gsrnamespace: '6',
+          gsrlimit: '20',
+          gsroffset: String(Math.floor(Math.random() * 30)),
+          prop: 'imageinfo',
+          iiprop: 'url|size|mime',
+          iiurlwidth: '1100',
+          format: 'json',
+          formatversion: '2',
+          origin: '*'
+        });
+
+        const data = await fetchJson('https://commons.wikimedia.org/w/api.php?' + params.toString());
+        const pages = data && data.query && data.query.pages;
+        if (!pages || pages.length === 0) return null;
+
+        const survivors = pages.filter(p => {
+          const ii = p && p.imageinfo && p.imageinfo[0];
+          if (!ii || !ii.thumburl) return false;
+          if (!/^image\/(jpeg|png|webp)$/.test(ii.mime || '')) return false;
+          if (seenKeys.has('c:' + p.title)) return false;
+          if (fileNameLooksBad(p.title)) return false;
+          return sizeLooksGood(ii.width, ii.height);
+        });
+        if (survivors.length === 0) return null;
+
+        const page = pick(survivors);
+        seenKeys.add('c:' + page.title);
+        const ii = page.imageinfo[0];
+
+        const verdict = await aiImageCheck(ii.thumburl);
+        if (!verdict.ok) return null;
+
+        await decodeImage(ii.thumburl);
+
+        const cleanTitle = page.title
+          .replace(/^File:/i, '')
+          .replace(/\.[a-z0-9]+$/i, '')
+          .replace(/_/g, ' ');
+
+        return {
+          title: cleanTitle,
+          imageUrl: ii.thumburl,
+          url: ii.descriptionurl,
+          source: 'commons',
+          tag: verdict.tag
+        };
+      }
+
+      async function fetchCandidate() {
+        // Wait (bounded) for the AI model so early images are also classified.
+        if (aiReady && aiState === 'loading') {
+          await Promise.race([aiReady, sleep(AI_WAIT_MS)]);
+        }
+        return Math.random() < 0.5 ? fetchCommonsCandidate() : fetchWikipediaCandidate();
+      }
+
+      async function fetchUsableItem() {
+        for (let attempt = 0; attempt < MAX_CANDIDATES_PER_WORKER; attempt++) {
+          try {
+            const item = await fetchCandidate();
+            if (item) return item;
+          } catch (error) {
+            await sleep(Math.min(350 * (attempt + 1), 1400));
+          }
+        }
+        return null;
+      }
+
+      /* ---------- Queue ---------- */
+
+      function scheduleQueueRefill(delay = 0) {
+        if (refillTimer !== null) return;
+        refillTimer = setTimeout(() => {
+          refillTimer = null;
+          topUpQueue();
+        }, delay);
+      }
+
+      function topUpQueue() {
+        while (inFlight < MAX_CONCURRENT_FETCHES && queue.length + inFlight < MAX_QUEUE_SIZE) {
+          inFlight++;
+          const myEpoch = epoch;
+          let receivedItem = false;
+
+          fetchUsableItem()
+            .then(item => {
+              if (item && myEpoch === epoch) {
+                receivedItem = true;
+                queue.push(item);
+                updateLoadingText();
+              }
+              if (isPlaying && !currentItem && !isAdvancing && queue.length && !isPaused) {
+                advanceToNextItem();
+              }
+            })
+            .catch(() => {})
+            .finally(() => {
+              inFlight--;
+              if (queue.length + inFlight < MAX_QUEUE_SIZE) {
+                scheduleQueueRefill(receivedItem ? 0 : 1600);
+              }
+            });
+        }
+      }
+
+      /* ---------- Rendering ---------- */
+
+      function makeSlideContent(slide, item) {
+        slide.replaceChildren();
+        const s = strings[currentLang];
+
+        const card = document.createElement('div');
+        card.className = 'wiki-card';
+
+        const photoWrap = document.createElement('div');
+        photoWrap.className = 'photo-wrap';
+
+        const image = document.createElement('img');
+        image.className = 'photo';
+        image.alt = item.title;
+        image.decoding = 'async';
+        image.src = item.imageUrl;
+        photoWrap.appendChild(image);
+
+        const captionBox = document.createElement('div');
+        captionBox.className = 'caption-box';
+
+        const caption = document.createElement('div');
+        caption.className = 'caption';
+
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = item.title;
+
+        caption.appendChild(link);
+        caption.append(` — ${item.source === 'commons' ? s.captionCommons : s.caption}`);
+
+        const wikiBtn = document.createElement('a');
+        wikiBtn.className = 'wiki-icon-link';
+        wikiBtn.href = item.url;
+        wikiBtn.target = '_blank';
+        wikiBtn.rel = 'noopener';
+        wikiBtn.title = 'Open source page';
+        wikiBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>';
+
+        captionBox.append(caption, wikiBtn);
+        card.append(photoWrap, captionBox);
+        slide.appendChild(card);
+
+        currentItem = item;
+      }
+
+      async function displayItem(item) {
+        isAdvancing = true;
+        const incoming = slides[0] === activeSlide ? slides[1] : slides[0];
+        makeSlideContent(incoming, item);
+
+        requestAnimationFrame(() => {
+          incoming.classList.add('active');
+          activeSlide.classList.remove('active');
+          activeSlide = incoming;
+        });
+
+        await sleep(520);
+        isAdvancing = false;
+      }
+
+      function scheduleNext(delay = SLIDE_INTERVAL) {
+        if (timer) clearTimeout(timer);
+        if (isPlaying && !isPaused) {
+          timer = setTimeout(advanceToNextItem, delay);
+        }
+      }
+
+      async function advanceToNextItem() {
+        if (!isPlaying || isAdvancing) return;
+
+        if (historyIndex < history.length - 1) {
+          if (timer) clearTimeout(timer);
+          historyIndex++;
+          await displayItem(history[historyIndex]);
+          scheduleNext();
+          return;
+        }
+
+        if (queue.length === 0) {
+          scheduleNext(450);
+          return;
+        }
+
+        if (timer) clearTimeout(timer);
+
+        const item = queue.shift();
+        updateLoadingText();
+
+        history.push(item);
+        historyIndex = history.length - 1;
+
+        await displayItem(item);
+        scheduleNext();
+        topUpQueue();
+      }
+
+      async function prevItem() {
+        if (!isPlaying || isAdvancing) return;
+        if (historyIndex > 0) {
+          if (timer) clearTimeout(timer);
+          historyIndex--;
+          await displayItem(history[historyIndex]);
+          scheduleNext();
+        }
+      }
+
+      function skipItem() {
+        if (!isPlaying) return;
+        if (timer) clearTimeout(timer);
+        advanceToNextItem();
+      }
+
+      function startApp() {
+        if (isPlaying) return;
+        isPlaying = true;
+        overlay.classList.add('dismissed');
+        audio.play().catch(() => {});
+        topUpQueue();
+      }
+
+      /* ---------- Events ---------- */
+
+      playButton.addEventListener('click', startApp);
+      document.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !isPlaying) {
+          e.preventDefault();
+          startApp();
+        }
+      });
+
+      prevBtn.addEventListener('click', prevItem);
+      skipBtn.addEventListener('click', skipItem);
+      stage.addEventListener('dblclick', skipItem);
+
+      langBtn.addEventListener('click', () => {
+        currentLang = currentLang === 'en' ? 'ar' : 'en';
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+        epoch++;                 // invalidates any in-flight fetches from the old language
+        queue.length = 0;
+        seenKeys.clear();
+        history.length = 0;
+        historyIndex = -1;
+        currentItem = null;
+        updateUIStrings();
+        topUpQueue();
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        if (!isPlaying) return;
+        isPaused = !isPaused;
+        if (isPaused) {
+          if (timer) clearTimeout(timer);
+          pauseIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+        } else {
+          pauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+          scheduleNext();
+        }
+      });
+
+      function persistSaved() {
+        try { localStorage.setItem('earth_saved_items', JSON.stringify(savedItems)); } catch (e) {}
+        updateFavCount();
+      }
+
+      saveBtn.addEventListener('click', () => {
+        if (!currentItem) return;
+        if (!savedItems.some(i => i.url === currentItem.url)) {
+          savedItems.push(currentItem);
+          persistSaved();
+          saveBtn.style.background = '#8fa391';
+          setTimeout(() => saveBtn.style.background = '', 1200);
+        }
+      });
+
+      favBtn.addEventListener('click', () => {
+        renderSavedModal();
+        savedModal.classList.add('active');
+      });
+
+      closeModal.addEventListener('click', () => savedModal.classList.remove('active'));
+      savedModal.addEventListener('click', e => { if (e.target === savedModal) savedModal.classList.remove('active'); });
+
+      infoBtn.addEventListener('click', () => infoModal.classList.add('active'));
+      closeInfoModal.addEventListener('click', () => infoModal.classList.remove('active'));
+      infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.remove('active'); });
+
+      function renderSavedModal() {
+        savedContainer.replaceChildren();
+        if (savedItems.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'text-align:center; padding:20px; color:#555;';
+          empty.textContent = strings[currentLang].noSaved;
+          savedContainer.append(empty);
+          return;
+        }
+        savedItems.forEach((item, index) => {
+          const row = document.createElement('div');
+          row.className = 'saved-item-row';
+
+          const thumb = document.createElement('img');
+          thumb.className = 'saved-thumb';
+          thumb.src = item.imageUrl;
+          thumb.alt = '';
+
+          const info = document.createElement('div');
+          info.className = 'saved-info';
+          const titleBox = document.createElement('div');
+          titleBox.className = 'saved-title';
+          const a = document.createElement('a');
+          a.href = item.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = item.title;     // textContent => no HTML injection
+          titleBox.append(a);
+          info.append(titleBox);
+
+          const del = document.createElement('button');
+          del.className = 'saved-remove';
+          del.type = 'button';
+          del.textContent = '✕';
+          del.addEventListener('click', () => {
+            savedItems.splice(index, 1);
+            persistSaved();
+            renderSavedModal();
+          });
+
+          row.append(thumb, info, del);
+          savedContainer.append(row);
+        });
+      }
+
+      /* ---------- Boot ---------- */
+
+      updateUIStrings();
+      // Start downloading the model right away so it's ready by the time the user presses start.
+      aiReady = loadAI();
+    })();
+  </script>
+</body>
+</html>
