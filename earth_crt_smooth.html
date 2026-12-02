@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080909">
+  <title>E.A.R.T.H. — Wiki Poetics Archive</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #171918;
+      --screen: #cbcfc9;
+      --screen-text: #262a27;
+      --muted: #59605a;
+      --bezel: #111312;
+      --line: rgba(10, 14, 12, .045);
+      --ease: cubic-bezier(.2, .75, .25, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { width: 100%; height: 100%; }
+
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: clamp(12px, 3vw, 34px);
+      background:
+        radial-gradient(ellipse at 50% 46%, #171918 0%, #0b0c0c 48%, #030404 100%);
+      color: var(--screen-text);
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    /* Rounded, softly lit vintage monitor casing */
+    .monitor {
+      position: relative;
+      isolation: isolate;
+      width: min(100%, 900px);
+      height: min(78vh, 570px);
+      min-height: min(390px, 72vh);
+      padding: clamp(10px, 1.5vw, 17px);
+      border: 1px solid #252826;
+      border-radius: 7.5% / 10%;
+      background: linear-gradient(145deg, #202321, #101211 42%, #1a1d1b 72%, #0d0f0e);
+      box-shadow:
+        0 26px 75px rgba(0, 0, 0, .55),
+        0 5px 14px rgba(0, 0, 0, .65),
+        inset 0 1px 1px rgba(255, 255, 255, .08),
+        inset 0 -2px 4px rgba(0, 0, 0, .8);
+    }
+
+    .monitor::before {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      z-index: -1;
+      border-radius: inherit;
+      background: #050606;
+      box-shadow: 0 0 44px rgba(0, 0, 0, .7);
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-radius: 5.5% / 8%;
+      background:
+        radial-gradient(ellipse at 50% 43%, #d6d9d3 0%, #c5c9c3 67%, #a9aea8 100%);
+      box-shadow:
+        inset 0 0 24px rgba(12, 15, 13, .19),
+        inset 0 0 2px rgba(0, 0, 0, .36);
+    }
+
+    /* Soft scanlines and a restrained glass vignette — deliberately low contrast */
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        linear-gradient(to bottom, transparent 0 50%, var(--line) 50% 100%),
+        radial-gradient(ellipse at center, transparent 52%, rgba(9, 12, 10, .19) 100%),
+        linear-gradient(122deg, rgba(255, 255, 255, .07), transparent 36%, transparent 70%, rgba(255, 255, 255, .025));
+      background-size: 100% 5px, 100% 100%, 100% 100%;
+    }
+
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      z-index: 6;
+      pointer-events: none;
+      border-radius: inherit;
+      box-shadow: inset 0 0 18px rgba(12, 15, 13, .13);
+    }
+
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2.4vh, 22px);
+      padding: 22px;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 40%, #d6d9d3, #c1c5bf);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .55s var(--ease), visibility .55s;
+    }
+
+    .start-overlay.dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .earth-mark {
+      width: clamp(54px, 8vw, 76px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(32, 38, 33, .54);
+      border-radius: 50%;
+      color: #27382f;
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255,255,255,.72), transparent 31%),
+        radial-gradient(circle at 60% 70%, #9daea0, #667c6f 60%, #405247);
+      box-shadow: 0 4px 13px rgba(20, 28, 22, .2), inset -5px -6px 12px rgba(0,0,0,.15);
+      font-size: clamp(24px, 4vw, 35px);
+      line-height: 1;
+    }
+
+    .brand {
+      color: #171b18;
+      font-size: clamp(25px, 4.2vw, 37px);
+      font-weight: 700;
+      letter-spacing: .25em;
+      padding-left: .25em;
+      text-shadow: 0 1px 0 rgba(255,255,255,.4);
+    }
+
+    .subtitle {
+      max-width: 36ch;
+      color: #4d554e;
+      font-size: clamp(11px, 1.7vw, 13px);
+      line-height: 1.7;
+      letter-spacing: .035em;
+    }
+
+    .start-btn {
+      min-height: 42px;
+      padding: 10px 20px;
+      border: 1px solid #f3f4f0;
+      border-right-color: #5d635d;
+      border-bottom-color: #5d635d;
+      background: #c2c7c0;
+      color: #222722;
+      box-shadow: 2px 2px 0 rgba(20, 24, 21, .65);
+      font: 700 12px/1.3 "Courier New", Courier, monospace;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: background .15s ease, transform .15s ease;
+    }
+
+    .start-btn:hover { background: #d0d4ce; }
+    .start-btn:active {
+      transform: translate(1px, 1px);
+      border-color: #5d635d;
+      border-right-color: #f3f4f0;
+      border-bottom-color: #f3f4f0;
+      box-shadow: inset 1px 1px 1px rgba(0,0,0,.25);
+    }
+    .start-btn:focus-visible { outline: 2px solid #465b4b; outline-offset: 4px; }
+
+    .content {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: clamp(15px, 3.4vw, 36px) clamp(15px, 4vw, 42px) clamp(13px, 2.5vw, 24px);
+    }
+
+    .image-stage {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      padding: 2px 0;
+      opacity: 0;
+      transform: scale(.992);
+      transition: opacity .48s var(--ease), transform .65s var(--ease);
+      will-change: opacity;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .photo {
+      display: block;
+      max-width: 100%;
+      max-height: min(46vh, 305px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      padding: 4px;
+      border: 1px solid rgba(50, 56, 50, .32);
+      background: rgba(248, 249, 245, .68);
+      box-shadow: 0 5px 16px rgba(20, 24, 21, .12);
+      image-rendering: auto;
+    }
+
+    .caption {
+      max-width: 95%;
+      overflow-wrap: anywhere;
+      color: #252a25;
+      font-size: clamp(12px, 1.7vw, 14px);
+      line-height: 1.4;
+      font-weight: 700;
+      text-align: center;
+      text-shadow: 0 1px 0 rgba(255,255,255,.28);
+    }
+
+    .caption-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      color: #626960;
+      font-size: 10px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .caption-meta a {
+      color: #4f6655;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .caption-meta a:hover { color: #263d2d; }
+
+    .ambient-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: rgba(38, 46, 39, .75);
+      text-align: center;
+    }
+    .ambient-symbol {
+      width: 76px;
+      height: 76px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(49, 59, 50, .25);
+      border-radius: 50%;
+      font-size: 30px;
+      box-shadow: inset 0 0 20px rgba(34, 44, 36, .07);
+    }
+    .ambient-name { font-size: 12px; letter-spacing: .16em; }
+    .ambient-detail { font-size: 10px; letter-spacing: .08em; opacity: .7; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 25px;
+      color: #4a514b;
+      font-size: 10px;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .footer-brand { display: inline-flex; align-items: center; gap: 8px; }
+    .signal-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #607b65;
+      box-shadow: 0 0 5px rgba(68, 104, 75, .22);
+    }
+    .skip-hint { text-align: right; color: #626960; }
+
+    @media (max-width: 560px) {
+      body { padding: 12px; }
+      .monitor { width: 100%; height: min(75vh, 560px); min-height: min(350px, 68vh); padding: 8px; border-radius: 8% / 6%; }
+      .screen { border-radius: 6% / 4%; }
+      .content { padding: 17px 13px 13px; gap: 8px; }
+      .photo { max-height: 39vh; max-width: 100%; }
+      .footer { font-size: 9px; }
+      .skip-hint { max-width: 48%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="monitor" aria-label="E.A.R.T.H. vintage computer display">
+    <section class="screen" aria-label="Random visual archive">
+      <div class="content">
+        <div class="image-stage" id="image-stage" aria-live="polite">
+          <div class="slide active" id="slide-a">
+            <div class="ambient-card" aria-hidden="true">
+              <div class="ambient-symbol">◉</div>
+              <div class="ambient-name">WIKI POETICS</div>
+              <div class="ambient-detail">A CURATED IMAGE COLLECTION FROM ARE.NA</div>
+            </div>
+          </div>
+          <div class="slide" id="slide-b"></div>
+        </div>
+        <footer class="footer">
+          <div class="footer-brand"><span class="signal-dot" aria-hidden="true"></span><span>WIKI POETICS / ARE.NA</span></div>
+          <div class="skip-hint" id="image-status">connecting…</div>
+        </footer>
+      </div>
+
+      <div class="start-overlay" id="start-overlay">
+        <div class="earth-mark" aria-hidden="true">◉</div>
+        <h1 class="brand">E.A.R.T.H.</h1>
+        <p class="subtitle">A curated pool of captioned images<br>Collected in the Wiki Poetics Are.na channel.</p>
+        <button class="start-btn" id="play-btn" type="button">PRESS [SPACE] OR CLICK</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Place your original music file beside this HTML file. -->
+  <audio id="bg-music" loop preload="none">
+    <source src="Coloured Candles.mb3.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const audio = document.getElementById('bg-music');
+      const overlay = document.getElementById('start-overlay');
+      const stage = document.getElementById('image-stage');
+      const playButton = document.getElementById('play-btn');
+      const statusEl = document.getElementById('image-status');
+      const slides = [
+        document.getElementById('slide-a'),
+        document.getElementById('slide-b')
+      ];
+
+      // Public Are.na channel. Public reads do not require an API token.
+      const ARENA_CHANNEL = 'wiki-poetics';
+      const ARENA_API = 'https://api.are.na/v3/channels/' + ARENA_CHANNEL + '/contents';
+      const ARENA_CHANNEL_URL = 'https://www.are.na/chaski-_/wiki-poetics';
+      const PAGE_SIZE = 24;
+      const SLIDE_INTERVAL = 7000;
+      const MAX_QUEUE_SIZE = 8;
+      const MAX_CONCURRENT_IMAGES = 3;
+      const REQUEST_TIMEOUT_MS = 12000;
+      const MAX_EMPTY_PAGES_PER_WORKER = 4;
+
+      const queue = [];
+      const candidatePool = [];
+      let currentPage = 1;
+      let hasMorePages = true;
+      let pageLoadPromise = null;
+      let inFlight = 0;
+      let isPlaying = false;
+      let isAdvancing = false;
+      let timer = null;
+      let refillTimer = null;
+      let activeSlide = slides[0];
+      let currentItem = null;
+      let lastApiError = false;
+
+      function setStatus(message) {
+        if (statusEl) statusEl.textContent = message;
+      }
+
+      function safeHttpUrl(value) {
+        if (typeof value !== 'string') return '';
+        try {
+          const url = new URL(value, window.location.href);
+          return (url.protocol === 'https:' || url.protocol === 'http:')
+            ? url.href
+            : '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function plainText(value) {
+        if (!value) return '';
+        if (typeof value === 'string') return value.trim();
+        if (typeof value === 'object') {
+          return String(value.plain || value.markdown || value.html || '').trim();
+        }
+        return '';
+      }
+
+      function pickImageUrl(block) {
+        const image = block && block.image ? block.image : {};
+        const versions = [image.small, image.medium, image.large, image.square];
+        const candidates = [];
+
+        for (const version of versions) {
+          if (version && typeof version === 'object') {
+            candidates.push(version.src, version.url, version.display);
+          }
+        }
+        candidates.push(image.src, image.url);
+
+        for (const candidate of candidates) {
+          const url = safeHttpUrl(candidate);
+          if (url) return url;
+        }
+        return '';
+      }
+
+      function shuffle(items) {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        return items;
+      }
+
+      function toImageItem(block) {
+        const imageUrl = pickImageUrl(block);
+        if (!imageUrl) return null;
+
+        const image = block.image || {};
+        const description = plainText(block.description);
+        const title = String(
+          description ||
+          block.alt_text ||
+          image.alt_text ||
+          block.title ||
+          image.filename ||
+          'Untitled image'
+        ).replace(/\s+/g, ' ').trim();
+
+        const sourceUrl = safeHttpUrl(
+          block.source && (block.source.url || block.source.uri)
+        );
+        const blockUrl = block.id
+          ? 'https://www.are.na/block/' + encodeURIComponent(String(block.id))
+          : ARENA_CHANNEL_URL;
+
+        return {
+          title: title.length > 190 ? title.slice(0, 187) + '…' : title,
+          imageUrl,
+          sourceUrl,
+          blockUrl,
+          alt: String(block.alt_text || image.alt_text || title)
+        };
+      }
+
+      async function fetchJson(url) {
+        const controller = new AbortController();
+        const timeout = setTimeout(
+          () => controller.abort(),
+          REQUEST_TIMEOUT_MS
+        );
+
+        try {
+          const response = await fetch(url, {
+            signal: controller.signal,
+            mode: 'cors',
+            headers: { 'Accept': 'application/json' }
+          });
+
+          if (!response.ok) {
+            throw new Error('Are.na API returned ' + response.status);
+          }
+
+          return await response.json();
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      // Fetch one small page at a time; never download the whole channel at startup.
+      async function loadNextPage() {
+        if (pageLoadPromise) return pageLoadPromise;
+        if (!hasMorePages) return;
+
+        pageLoadPromise = (async () => {
+          const url = new URL(ARENA_API);
+          url.searchParams.set('page', String(currentPage));
+          url.searchParams.set('per', String(PAGE_SIZE));
+          // The channel's own ordering is kept; images from each page are shuffled locally.
+          url.searchParams.set('sort', 'position');
+
+          const payload = await fetchJson(url.href);
+          const blocks = Array.isArray(payload.data) ? payload.data : [];
+          const images = blocks
+            .filter(block => block && (block.type === 'Image' || block.type === 'image'))
+            .map(toImageItem)
+            .filter(Boolean);
+
+          const meta = payload.meta || {};
+          hasMorePages = Boolean(meta.has_more_pages);
+          currentPage = Number(meta.next_page || (hasMorePages ? currentPage + 1 : currentPage + 1));
+
+          shuffle(images);
+          candidatePool.push(...images);
+          lastApiError = false;
+
+          if (candidatePool.length || !hasMorePages) {
+            setStatus(candidatePool.length
+              ? 'ARE.NA · ' + candidatePool.length + ' ready'
+              : 'END OF CHANNEL');
+          }
+        })();
+
+        try {
+          await pageLoadPromise;
+        } catch (error) {
+          lastApiError = true;
+          setStatus('ARE.NA CONNECTION ERROR');
+          throw error;
+        } finally {
+          pageLoadPromise = null;
+        }
+      }
+
+      function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      async function decodeImage(url) {
+        const image = new Image();
+        image.decoding = 'async';
+        image.loading = 'eager';
+        image.src = url;
+
+        if (typeof image.decode === 'function') {
+          await image.decode();
+        } else {
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error('Image failed to load'));
+          });
+        }
+        return image;
+      }
+
+      // Keep only ready images in the queue so changing slides never waits for the image network request.
+      async function fetchUsableItem() {
+        let emptyPagesScanned = 0;
+
+        while (emptyPagesScanned < MAX_EMPTY_PAGES_PER_WORKER) {
+          if (!candidatePool.length) {
+            if (!hasMorePages) return null;
+            await loadNextPage();
+            emptyPagesScanned++;
+            continue;
+          }
+
+          const item = candidatePool.shift();
+          if (!item) continue;
+
+          try {
+            await decodeImage(item.imageUrl);
+            return item;
+          } catch (_) {
+            // Skip a broken image and continue with the remaining channel items.
+          }
+        }
+        return null;
+      }
+
+      function scheduleRefill(delay = 0) {
+        if (refillTimer !== null) return;
+        refillTimer = setTimeout(() => {
+          refillTimer = null;
+          topUpQueue();
+        }, delay);
+      }
+
+      function topUpQueue() {
+        while (
+          inFlight < MAX_CONCURRENT_IMAGES &&
+          queue.length + inFlight < MAX_QUEUE_SIZE &&
+          (candidatePool.length > 0 || hasMorePages)
+        ) {
+          inFlight++;
+          let receivedItem = false;
+
+          fetchUsableItem()
+            .then(item => {
+              if (item) {
+                receivedItem = true;
+                queue.push(item);
+                setStatus('ARE.NA · ' + queue.length + ' READY');
+              }
+
+              if (isPlaying && !currentItem && !isAdvancing && queue.length) {
+                advanceToNextItem();
+              }
+            })
+            .catch(() => {})
+            .finally(() => {
+              inFlight--;
+
+              if (queue.length + inFlight < MAX_QUEUE_SIZE) {
+                if (candidatePool.length || hasMorePages) {
+                  scheduleRefill(receivedItem ? 0 : (lastApiError ? 2200 : 250));
+                } else if (!queue.length && !currentItem) {
+                  setStatus('NO IMAGES FOUND');
+                }
+              }
+            });
+        }
+      }
+
+      function makeSlideContent(slide, item) {
+        slide.replaceChildren();
+
+        const image = document.createElement('img');
+        image.className = 'photo';
+        image.alt = item.alt;
+        image.decoding = 'async';
+        image.loading = 'eager';
+        image.src = item.imageUrl;
+
+        const caption = document.createElement('div');
+        caption.className = 'caption';
+        caption.textContent = item.title;
+
+        const meta = document.createElement('div');
+        meta.className = 'caption-meta';
+
+        const blockLink = document.createElement('a');
+        blockLink.href = item.blockUrl;
+        blockLink.target = '_blank';
+        blockLink.rel = 'noopener noreferrer';
+        blockLink.textContent = 'VIEW ON ARE.NA';
+        meta.appendChild(blockLink);
+
+        if (item.sourceUrl) {
+          const sourceLink = document.createElement('a');
+          sourceLink.href = item.sourceUrl;
+          sourceLink.target = '_blank';
+          sourceLink.rel = 'noopener noreferrer';
+          sourceLink.textContent = 'ORIGINAL SOURCE';
+          meta.appendChild(sourceLink);
+        }
+
+        slide.append(image, caption, meta);
+      }
+
+      function scheduleNext(delay = SLIDE_INTERVAL) {
+        if (timer) clearTimeout(timer);
+        if (isPlaying) timer = setTimeout(advanceToNextItem, delay);
+      }
+
+      async function advanceToNextItem() {
+        if (!isPlaying || isAdvancing) return;
+
+        if (!queue.length) {
+          topUpQueue();
+          scheduleNext(600);
+          return;
+        }
+
+        isAdvancing = true;
+        if (timer) clearTimeout(timer);
+
+        const item = queue.shift();
+        const incoming = slides[0] === activeSlide ? slides[1] : slides[0];
+        makeSlideContent(incoming, item);
+
+        requestAnimationFrame(() => {
+          incoming.classList.add('active');
+          activeSlide.classList.remove('active');
+          activeSlide = incoming;
+        });
+
+        currentItem = item;
+        setStatus('ARE.NA · ' + queue.length + ' BUFFERED');
+
+        await sleep(520);
+        isAdvancing = false;
+        scheduleNext();
+        topUpQueue();
+      }
+
+      function startExperience() {
+        if (isPlaying) return;
+        isPlaying = true;
+        audio.volume = 0.36;
+        audio.play().catch(() => {
+          // The visual archive remains usable if browser audio playback is blocked.
+        });
+        overlay.classList.add('dismissed');
+
+        if (queue.length) {
+          advanceToNextItem();
+        } else {
+          topUpQueue();
+          scheduleNext(600);
+        }
+      }
+
+      function skipItem() {
+        if (!isPlaying || isAdvancing) return;
+        if (timer) clearTimeout(timer);
+        advanceToNextItem();
+      }
+
+      playButton.addEventListener('click', startExperience);
+      overlay.addEventListener('click', event => {
+        if (event.target === overlay) startExperience();
+      });
+      stage.addEventListener('dblclick', skipItem);
+
+      window.addEventListener('keydown', event => {
+        if (event.code === 'Space' && !isPlaying) {
+          event.preventDefault();
+          startExperience();
+        } else if (event.code === 'ArrowRight' && isPlaying) {
+          event.preventDefault();
+          skipItem();
+        }
+      });
+
+      setStatus('CONNECTING TO ARE.NA…');
+      topUpQueue();
+    })();
+  </script>
+</body>
+</html>
