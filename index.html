@@ -215,19 +215,35 @@
       justify-content: center;
       align-items: center;
       opacity: 0;
-      transform: translate3d(0, 24px, 0) scale(.975);
-      filter: blur(7px);
+      transform: translate3d(52px, 0, 0) scale(.955) rotate(.35deg);
+      filter: blur(8px);
       transition:
-        opacity .72s var(--ease),
-        transform .82s var(--ease),
-        filter .72s ease;
+        opacity .82s ease,
+        transform .98s var(--ease),
+        filter .82s ease;
       will-change: opacity, transform, filter;
     }
 
     .slide.active {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1) rotate(0);
       filter: blur(0);
+    }
+
+    .slide.exit-next {
+      opacity: 0;
+      transform: translate3d(-52px, 0, 0) scale(.965) rotate(-.35deg);
+      filter: blur(8px);
+    }
+
+    .slide.exit-prev {
+      opacity: 0;
+      transform: translate3d(52px, 0, 0) scale(.965) rotate(.35deg);
+      filter: blur(8px);
+    }
+
+    .slide.enter-from-left {
+      transform: translate3d(-52px, 0, 0) scale(.955) rotate(-.35deg);
     }
 
     .wiki-card {
@@ -268,6 +284,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .slide { transition: none; filter: none; transform: none; }
+      .slide.enter-from-left, .slide.exit-next, .slide.exit-prev { transform: none; }
       .photo { animation: none; }
     }
 
@@ -321,25 +338,45 @@
     .ambient-detail { font-size: 9px; letter-spacing: .08em; opacity: .7; }
 
     .footer {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 32px; color: #3b423c; font-size: 11px; font-weight: bold;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      grid-template-areas: "brand actions" "counter counter";
+      align-items: center;
+      column-gap: 8px;
+      row-gap: 4px;
+      min-height: 48px;
+      color: #3b423c;
+      font-size: 11px;
+      font-weight: bold;
     }
-    .footer-brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .footer-brand { grid-area: brand; display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .ready-row { grid-area: counter; display: flex; justify-content: center; align-items: center; min-height: 18px; }
     .ready-count {
       display: inline-flex;
       align-items: center;
-      min-height: 22px;
-      padding: 2px 6px;
+      justify-content: center;
+      min-height: 19px;
+      padding: 3px 10px;
       border: 1px solid rgba(82, 94, 84, .55);
-      background: rgba(255, 255, 255, .38);
+      background: rgba(255, 255, 255, .48);
       color: #364238;
       font-size: 9px;
       line-height: 1;
       white-space: nowrap;
-      letter-spacing: .02em;
+      letter-spacing: .04em;
     }
     .signal-dot { width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; border: 1px solid #444; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
 
-    .action-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .action-btns { grid-area: actions; display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+
+    @media (max-width: 560px) {
+      .footer { column-gap: 4px; row-gap: 3px; }
+      .footer-brand { gap: 5px; }
+      .footer-brand #loading-status { font-size: 9px; }
+      .action-btns { gap: 4px; }
+      .retro-action-btn { min-width: 26px; height: 25px; padding: 3px 6px; }
+    }
 
     .retro-action-btn {
       background: #d4d8d0; border: 1px solid #889088; border-right-color: #444; border-bottom-color: #444;
@@ -398,7 +435,6 @@
           <div class="footer-brand">
             <img src="https://raw.githubusercontent.com/starr702/E.A.R.T.H-ARCHIVE/main/Earth.gif" alt="Earth" class="signal-dot" aria-hidden="true">
             <span id="loading-status">loading...</span>
-            <span id="ready-count" class="ready-count" aria-live="polite" title="Images ready in the queue">0 READY</span>
             <button id="info-btn" type="button" class="retro-action-btn" title="Queue info">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
             </button>
@@ -425,6 +461,10 @@
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
               <span id="lang-label" class="btn-label">AR</span>
             </button>
+          </div>
+
+          <div class="ready-row">
+            <span id="ready-count" class="ready-count" aria-live="polite" title="Images ready in the queue">0 READY</span>
           </div>
         </footer>
       </div>
@@ -576,8 +616,8 @@
         const s = strings[currentLang];
         const readyImages = queue.reduce((count, item) => count + (item && item.imageUrl ? 1 : 0), 0);
         readyCount.textContent = currentLang === "ar"
-          ? "صور جاهزة: " + readyImages
-          : "IMAGES: " + readyImages;
+          ? "الصور الجاهزة: " + readyImages
+          : "READY IMAGES: " + readyImages;
         readyCount.title = currentLang === "ar"
           ? "عدد الصور الجاهزة في قائمة الانتظار"
           : "Images ready in the queue";
@@ -631,14 +671,14 @@
       }
 
       function cleanDisplayText(value) {
-        const text = String(value || "");
-        const imageFilenameOnly = /^(?:(?:screenshot|screen ?shot|img|dsc|pxl|photo)[\w ().-]*|[\w.-]+)\.(?:png|jpe?g|gif|webp|avif|heic|bmp|tiff?|svg)$/i;
-        if (imageFilenameOnly.test(text.trim())) return "";
-        return text
+        const raw = String(value || "");
+        const filenameOnly = /^(?:(?:screenshot|screen[\s_-]?shot|img|dsc|pxl|photo)[\w ()._-]*|20\d{2}[-_.]\d{2}[-_.]\d{2}[\w ()._-]*|[\w.-]+)\.(?:png|jpe?g|gif|webp|avif|heic|bmp|tiff?|svg)$/i;
+        if (filenameOnly.test(raw.trim())) return "";
+        return raw
           .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
           .replace(/\[([^\]]+)\]\(\s*<?https?:\/\/[^)]*>?\s*\)/gi, "$1")
+          .replace(/(?:^|\s)(?:(?:screenshot|screen[\s_-]?shot|img|dsc|pxl|photo)[\w ()._-]*|20\d{2}[-_.]\d{2}[-_.]\d{2}[\w ()._-]*)\.(?:png|jpe?g|gif|webp|avif|heic|bmp|tiff?|svg)(?=$|[\s,;:])/gi, " ")
           .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "")
-          .replace(/(?:^|\s)(?:screenshot|screen ?shot|img|dsc|pxl|photo)[^\n]*?\.(?:png|jpe?g|gif|webp|avif|heic|bmp|tiff?|svg)(?=$|\s)/gi, " ")
           .replace(/[ \t]+\n/g, "\n")
           .replace(/\n{3,}/g, "\n\n")
           .replace(/[ \t]{2,}/g, " ")
@@ -710,7 +750,7 @@
           imageUrl,
           url: blockUrl,
           sourceUrl,
-          alt: String(block.alt_text || image.alt_text || title),
+          alt: cleanDisplayText(block.alt_text || image.alt_text || title) || title,
           source: "arena"
         };
       }
@@ -910,7 +950,7 @@
         const caption = document.createElement('div');
         caption.className = 'caption';
 
-        const descriptionText = cleanDisplayText(item.description || item.title || '');
+        const descriptionText = cleanDisplayText(item.description) || cleanDisplayText(item.title) || cleanDisplayText(item.alt) || "";
         if (descriptionText) {
           caption.textContent = descriptionText;
           captionBox.append(caption);
@@ -921,18 +961,30 @@
         currentItem = item;
       }
 
-      async function displayItem(item) {
+      async function displayItem(item, direction = "next") {
         isAdvancing = true;
         const incoming = slides[0] === activeSlide ? slides[1] : slides[0];
+        const outgoing = activeSlide;
         makeSlideContent(incoming, item);
 
+        incoming.classList.remove("active", "exit-next", "exit-prev", "enter-from-left");
+        if (direction === "prev") {
+          incoming.classList.add("enter-from-left");
+          void incoming.offsetWidth;
+        }
+
         requestAnimationFrame(() => {
-          incoming.classList.add('active');
-          activeSlide.classList.remove('active');
+          incoming.classList.remove("enter-from-left");
+          incoming.classList.add("active");
+          outgoing.classList.add(direction === "prev" ? "exit-prev" : "exit-next");
+          outgoing.classList.remove("active");
           activeSlide = incoming;
+          window.setTimeout(() => {
+            outgoing.classList.remove("exit-next", "exit-prev");
+          }, 1050);
         });
 
-        await sleep(840);
+        await sleep(980);
         isAdvancing = false;
       }
 
@@ -977,7 +1029,7 @@
         if (historyIndex > 0) {
           if (timer) clearTimeout(timer);
           historyIndex--;
-          await displayItem(history[historyIndex]);
+          await displayItem(history[historyIndex], "prev");
           scheduleNext();
         }
       }
@@ -1092,7 +1144,7 @@
           a.href = item.url;
           a.target = '_blank';
           a.rel = 'noopener';
-          a.textContent = item.title;     // textContent => no HTML injection
+          a.textContent = cleanDisplayText(item.title) || "Untitled item";     // textContent => no HTML injection
           titleBox.append(a);
           info.append(titleBox);
           if (item.description) {
