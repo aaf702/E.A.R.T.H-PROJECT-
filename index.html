@@ -754,13 +754,8 @@
             : (item.imageUrl || item.title + "|" + item.description);
           if (seenKeys.has(key)) continue;
 
-          try {
-            if (item.imageUrl) await decodeImage(item.imageUrl);
-          } catch (error) {
-            // Keep the channel item and its description even if its image is unavailable.
-            console.warn("Are.na image unavailable; keeping the item:", item.imageUrl, error);
-            item.imageUrl = "";
-          }
+          // Queue the channel item immediately. Do not wait for a large image or GIF to decode.
+          // The card's text can render while its image downloads independently.
           seenKeys.add(key);
           return item;
         }
@@ -830,6 +825,11 @@
           image.className = 'photo';
           image.alt = item.alt || item.title;
           image.decoding = 'async';
+          image.loading = 'eager';
+          image.onerror = () => {
+            // Keep the item description visible when the remote image cannot load.
+            photoWrap.remove();
+          };
           image.src = item.imageUrl;
           photoWrap.appendChild(image);
           card.appendChild(photoWrap);
