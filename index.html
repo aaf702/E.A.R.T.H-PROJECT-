@@ -589,6 +589,15 @@
         return "";
       }
 
+      function cleanDisplayText(value) {
+        return String(value || "")
+          .replace(/(?:https?:\/\/|www\.)[^\s<>()]+/gi, "")
+          .replace(/[ \t]+\n/g, "\n")
+          .replace(/\n{3,}/g, "\n\n")
+          .replace(/[ \t]{2,}/g, " ")
+          .trim();
+      }
+
       function imageVersionUrls(version) {
         if (!version) return [];
         if (typeof version === "string") return [version];
@@ -627,13 +636,14 @@
         if (!block || typeof block !== "object") return null;
         const image = block.image || {};
         const imageUrl = pickImageUrl(block);
-        const description = plainText(block.description) || plainText(block.content);
-        const sourceTitle = block.source && typeof block.source === "object"
-          ? String(block.source.title || "").trim()
-          : "";
-        const title = String(
-          block.title || sourceTitle || description || block.alt_text || image.alt_text || image.filename || block.type || "Untitled item"
-        ).replace(/\s+/g, " ").trim();
+        const description = cleanDisplayText(plainText(block.description) || plainText(block.content));
+        const sourceTitle = cleanDisplayText(block.source && typeof block.source === "object"
+          ? String(block.source.title || "")
+          : "");
+        const titleCandidate = cleanDisplayText(
+          block.title || sourceTitle || description || block.alt_text || image.alt_text || image.filename || block.type || ""
+        );
+        const title = (titleCandidate || "Untitled item").replace(/\s+/g, " ").trim();
         const blockUrl = block.id
           ? "https://www.are.na/block/" + encodeURIComponent(String(block.id))
           : ARENA_CHANNEL_URL;
