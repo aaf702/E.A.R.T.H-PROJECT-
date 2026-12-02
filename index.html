@@ -545,8 +545,11 @@
         } else if (queue.length > 0) {
           loadingStatus.textContent = s.loading + " (" + queue.length + "/" + MAX_QUEUE_SIZE + ")";
         } else if (apiState === "error") {
-          loadingStatus.textContent = s.connectionError;
+          const detail = lastError && lastError.message ? lastError.message : s.connectionError;
+          loadingStatus.textContent = detail.length > 34 ? detail.slice(0, 31) + "..." : detail;
+          loadingStatus.title = detail;
         } else if (apiState === "ended" || (!hasMorePages && !candidatePool.length && !inFlight)) {
+          loadingStatus.title = "";
           loadingStatus.textContent = s.endChannel;
         } else {
           loadingStatus.textContent = s.loading;
@@ -661,8 +664,15 @@
             mode: "cors",
             headers: { Accept: "application/json" }
           });
-          if (!response.ok) throw new Error("Are.na API returned " + response.status);
-          return await response.json();
+          if (!response.ok) {
+            const body = await response.text().catch(() => "");
+            throw new Error("Are.na API HTTP " + response.status + (body ? ": " + body.slice(0, 180) : ""));
+          }
+          const payload = await response.json();
+          if (!payload || !Array.isArray(payload.data)) {
+            throw new Error("Are.na API response did not contain a data array");
+          }
+          return payload;
         } finally {
           clearTimeout(timeout);
         }
@@ -679,7 +689,6 @@
           const url = new URL(ARENA_API);
           url.searchParams.set("page", String(currentPage));
           url.searchParams.set("per", String(PAGE_SIZE));
-          url.searchParams.set("sort", "position");
 
           const payload = await fetchJson(url.href);
           const blocks = Array.isArray(payload.data) ? payload.data : [];
