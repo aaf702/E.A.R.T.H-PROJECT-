@@ -907,8 +907,16 @@
         if (isPlaying) return;
         isPlaying = true;
         overlay.classList.add('dismissed');
+        audio.volume = 0.36;
         audio.play().catch(() => {});
         topUpQueue();
+
+        // Show an image that was preloaded before the user pressed Start.
+        if (queue.length) {
+          advanceToNextItem();
+        } else {
+          scheduleNext(450);
+        }
       }
 
       /* ---------- Events ---------- */
