@@ -631,12 +631,14 @@
       }
 
       function cleanDisplayText(value) {
-        const imageExtensions = "(?:png|jpe?g|gif|webp|avif|heic|bmp|tiff?|svg)";
-        return String(value || "")
+        const text = String(value || "");
+        const imageFilenameOnly = /^(?:(?:screenshot|screen ?shot|img|dsc|pxl|photo)[\w ().-]*|[\w.-]+)\.(?:png|jpe?g|gif|webp|avif|heic|bmp|tiff?|svg)$/i;
+        if (imageFilenameOnly.test(text.trim())) return "";
+        return text
           .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
           .replace(/\[([^\]]+)\]\(\s*<?https?:\/\/[^)]*>?\s*\)/gi, "$1")
           .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "")
-          .replace(new RegExp("(?:^|[\\s/\\\\])[^\\s/\\\\][\\w ().-]*\\." + imageExtensions + "(?=$|[\\s])", "gi"), " ")
+          .replace(/(?:^|\s)(?:screenshot|screen ?shot|img|dsc|pxl|photo)[^\n]*?\.(?:png|jpe?g|gif|webp|avif|heic|bmp|tiff?|svg)(?=$|\s)/gi, " ")
           .replace(/[ \t]+\n/g, "\n")
           .replace(/\n{3,}/g, "\n\n")
           .replace(/[ \t]{2,}/g, " ")
