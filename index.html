@@ -683,9 +683,7 @@
 
           const payload = await fetchJson(url.href);
           const blocks = Array.isArray(payload.data) ? payload.data : [];
-          const items = blocks
-            .map(toArchiveItem)
-            .filter(Boolean);
+          const items = blocks.map(toArchiveItem);
 
           const meta = payload.meta || {};
           hasMorePages = meta.has_more_pages !== undefined
@@ -749,11 +747,13 @@
 
           try {
             if (item.imageUrl) await decodeImage(item.imageUrl);
-            seenKeys.add(key);
-            return item;
           } catch (error) {
-            console.warn("Skipping an unavailable Are.na image:", item.imageUrl, error);
+            // Keep the channel item and its description even if its image is unavailable.
+            console.warn("Are.na image unavailable; keeping the item:", item.imageUrl, error);
+            item.imageUrl = "";
           }
+          seenKeys.add(key);
+          return item;
         }
         return null;
       }
@@ -837,33 +837,30 @@
         const caption = document.createElement('div');
         caption.className = 'caption';
 
-        const link = document.createElement('a');
-        link.href = item.url || ARENA_CHANNEL_URL;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.textContent = item.title;
-
-        caption.appendChild(link);
-        caption.append(` — ${s.caption}`);
-
-        if (item.description && item.description !== item.title) {
-          const description = document.createElement('div');
-          description.className = 'item-description';
-          description.textContent = item.description;
-          caption.appendChild(description);
+        const descriptionText = item.description || item.title || item.type || '';
+        const descriptionUrl = safeHttpUrl(descriptionText);
+        if (descriptionUrl) {
+          const descriptionLink = document.createElement('a');
+          descriptionLink.href = descriptionUrl;
+          descriptionLink.target = '_blank';
+          descriptionLink.rel = 'noopener';
+          descriptionLink.textContent = descriptionText;
+          caption.appendChild(descriptionLink);
+        } else {
+          caption.textContent = descriptionText;
         }
 
-        const wikiBtn = document.createElement('a');
-        wikiBtn.className = 'wiki-icon-link';
-        wikiBtn.href = item.url || ARENA_CHANNEL_URL;
-        wikiBtn.target = '_blank';
-        wikiBtn.rel = 'noopener';
-        wikiBtn.title = 'Open on Are.na';
-        wikiBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>';
+        const openItemLink = document.createElement('a');
+        openItemLink.className = 'wiki-icon-link';
+        openItemLink.href = item.url || ARENA_CHANNEL_URL;
+        openItemLink.target = '_blank';
+        openItemLink.rel = 'noopener';
+        openItemLink.title = 'Open item on Are.na';
+        openItemLink.innerHTML = '<svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>';
 
-        captionBox.append(caption, wikiBtn);
+        captionBox.append(caption, openItemLink);
         card.append(captionBox);
-        slide.appendChild(card);        slide.appendChild(card);
+        slide.appendChild(card);
 
         currentItem = item;
       }
