@@ -847,27 +847,9 @@
         caption.className = 'caption';
 
         const descriptionText = item.description || item.title || item.type || '';
-        const descriptionUrl = safeHttpUrl(descriptionText);
-        if (descriptionUrl) {
-          const descriptionLink = document.createElement('a');
-          descriptionLink.href = descriptionUrl;
-          descriptionLink.target = '_blank';
-          descriptionLink.rel = 'noopener';
-          descriptionLink.textContent = descriptionText;
-          caption.appendChild(descriptionLink);
-        } else {
-          caption.textContent = descriptionText;
-        }
+        caption.textContent = descriptionText;
 
-        const openItemLink = document.createElement('a');
-        openItemLink.className = 'wiki-icon-link';
-        openItemLink.href = item.url || ARENA_CHANNEL_URL;
-        openItemLink.target = '_blank';
-        openItemLink.rel = 'noopener';
-        openItemLink.title = 'Open item on Are.na';
-        openItemLink.innerHTML = '<svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>';
-
-        captionBox.append(caption, openItemLink);
+        captionBox.append(caption);
         card.append(captionBox);
         slide.appendChild(card);
 
