@@ -1,33 +1,33 @@
-# E.A.R.T.H. — Random Visual Archive
+# E.A.R.T.H. — Wiki Poetics Visual Archive
 
-This is the E.A.R.T.H. static website.
+A CRT-inspired visual archive that displays images from the public Are.na channel:
+
+**[chaski-_/wiki-poetics](https://www.are.na/chaski-_/wiki-poetics)**
 
 ## Website
 
-After GitHub Pages is enabled for this repository, open:
+https://aaf702.github.io/E.A.R.T.H-PROJECT-/
 
-**https://aaf702.github.io/E.A.R.T.H-PROJECT-/**
+## How it works
 
-## Enable publishing
+- Reads the channel through the public Are.na API v3.
+- Requests 24 channel items per page and keeps image blocks.
+- Preloads up to 8 images with a maximum of 3 image downloads at once.
+- Shuffles images from each fetched page and transitions between them.
+- Links each displayed image to its Are.na block and, when available, its original source.
+- Includes saved items, previous/next controls, pause/resume, and Arabic/English interface text.
 
-In the repository, open **Settings → Pages** and set:
-
-- **Source:** Deploy from a branch
-- **Branch:** `main`
-- **Folder:** `/(root)`
-
-Save the settings. GitHub Pages will publish the site at the URL above. The first deployment may take a few minutes.
+The page no longer loads the Wikipedia/Wikimedia image sources or the CLIP model.
 
 ## Run locally
 
-Open `index.html` in a modern browser with an internet connection. Some browser features and external data sources may work best when served from a local web server.
+Open `index.html` in a modern browser with an internet connection. If browser restrictions interfere with local-file requests, serve the folder with a small local HTTP server.
 
-## Project assets and external services
+## Assets and dependencies
 
 - `index.html` — the website.
-- `.nojekyll` — lets GitHub Pages serve the repository files without Jekyll processing.
-- The Earth animation and background music are loaded from the matching public assets in the original archive repository:
-  - [Earth.gif](https://github.com/starr702/E.A.R.T.H-ARCHIVE/blob/main/Earth.gif)
-  - [Coloured Candles.mb3.mp3](https://github.com/starr702/E.A.R.T.H-ARCHIVE/blob/main/Coloured%20Candles.mb3.mp3)
+- `.nojekyll` — keeps GitHub Pages from applying Jekyll processing.
+- `Earth.gif` and `Coloured Candles.mb3.mp3` are loaded from the original public archive repository.
+- The image feed is supplied live by Are.na. Its public channel API and image hosts must be reachable from the browser.
 
-The website also uses external web services and CDNs, so an internet connection is required. If the original asset repository or a third-party service becomes unavailable, the related feature may stop working.
+The channel is public and the site reads it without an API token. API availability and channel visibility can affect image loading.
