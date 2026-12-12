@@ -347,6 +347,50 @@
       .photo { animation: none; }
     }
 
+    .photo-wrap {
+      width: 100%;
+      max-height: min(42vh, 370px);
+      min-height: clamp(170px, 30vh, 320px);
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.34), rgba(217,218,215,.54));
+      box-shadow: none;
+    }
+
+    .photo {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: min(42vh, 370px);
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity .24s ease;
+      filter: none;
+    }
+
+    .photo-wrap.image-loaded .photo { opacity: 1; }
+
+    .image-load-message {
+      color: #858b8a;
+      font: 600 10px/1.4 ui-monospace, Menlo, Consolas, monospace;
+      letter-spacing: .12em;
+    }
+
+    .photo-wrap.image-failed {
+      border: 1px solid rgba(120,130,130,.16);
+      background: rgba(230,229,226,.76);
+    }
+
+    @media (max-width: 560px) {
+      .photo-wrap { min-height: clamp(150px, 28vh, 260px); }
+      .photo { max-height: min(38vh, 330px); }
+    }
+
     .caption-box {
       display: flex;
       justify-content: space-between;
@@ -1554,26 +1598,36 @@
         if (!version) return [];
         if (typeof version === "string") return [version];
         if (typeof version !== "object") return [];
-        return [version.src, version.url, version.display];
+        // Are.na v3 ImageVersion exposes src and src_2x.
+        return [version.src_2x, version.src, version.url, version.display];
       }
 
-      function pickImageUrl(block) {
+      function pickImageUrls(block) {
         const image = block && block.image ? block.image : {};
         const candidates = [
-          ...imageVersionUrls(image.medium),
           ...imageVersionUrls(image.large),
+          ...imageVersionUrls(image.medium),
+          image.src,
           ...imageVersionUrls(image.small),
           ...imageVersionUrls(image.square),
-          image.src,
           image.url,
           block && block.image_url,
           block && block.thumbnail_url
         ];
+        const unique = [];
+        const seen = new Set();
         for (const candidate of candidates) {
           const url = safeHttpUrl(candidate);
-          if (url) return url;
+          if (url && !seen.has(url)) {
+            seen.add(url);
+            unique.push(url);
+          }
         }
-        return "";
+        return unique;
+      }
+
+      function pickImageUrl(block) {
+        return pickImageUrls(block)[0] || "";
       }
 
       function shuffle(items) {
@@ -1613,6 +1667,7 @@
           title: title.length > 190 ? title.slice(0, 187) + "…" : title,
           description,
           imageUrl,
+          imageUrls: pickImageUrls(block),
           url: blockUrl,
           sourceUrl,
           alt: cleanDisplayText(block.alt_text || image.alt_text || title) || title,
@@ -1845,23 +1900,42 @@
         if (item.imageUrl) {
           const photoWrap = document.createElement('div');
           photoWrap.className = 'photo-wrap';
+          photoWrap.setAttribute('aria-label', 'Image loading area');
 
           const image = document.createElement('img');
           image.className = 'photo';
-          image.alt = item.alt || item.title;
+          image.alt = item.alt || item.title || 'Are.na archive image';
           image.decoding = 'async';
           image.loading = 'eager';
-          image.onerror = () => {
-            // Keep the item description visible when the remote image cannot load.
-            photoWrap.remove();
+          image.draggable = false;
+
+          // Try every available Are.na resolution if a CDN variant is unavailable.
+          const imageSources = Array.isArray(item.imageUrls) && item.imageUrls.length
+            ? item.imageUrls
+            : [item.imageUrl];
+          let sourceIndex = 0;
+          const loadNextSource = () => {
+            if (sourceIndex >= imageSources.length) {
+              photoWrap.classList.add('image-failed');
+              photoWrap.setAttribute('aria-label', 'Image could not be loaded');
+              photoWrap.innerHTML = '<span class="image-load-message">IMAGE UNAVAILABLE</span>';
+              console.warn('All Are.na image URLs failed for block:', item.id);
+              return;
+            }
+            image.src = imageSources[sourceIndex++];
           };
-          image.src = item.imageUrl;
+          image.onload = () => {
+            photoWrap.classList.add('image-loaded');
+            photoWrap.setAttribute('aria-label', image.alt);
+          };
+          image.onerror = loadNextSource;
           photoWrap.appendChild(image);
           card.appendChild(photoWrap);
+          loadNextSource();
         } else {
           const noImage = document.createElement('div');
-          noImage.className = 'ambient-card';
-          noImage.innerHTML = '<div class="ambient-symbol">◉</div><div class="ambient-name">ARE.NA ARCHIVE</div>';
+          noImage.className = 'ambient-card image-failed';
+          noImage.innerHTML = '<div class="ambient-symbol">◉</div><div class="ambient-name">ARE.NA ARCHIVE</div><div class="ambient-detail">NO IMAGE URL IN THIS BLOCK</div>';
           card.appendChild(noImage);
         }
 
