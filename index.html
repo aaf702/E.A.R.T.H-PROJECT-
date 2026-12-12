@@ -1280,6 +1280,82 @@
       }
     }
 
+
+    /* Borderless image display: show the archive photograph directly on the white app canvas. */
+    .wiki-card {
+      width: min(88%, 900px);
+      max-width: min(88%, 900px);
+      max-height: 94%;
+      padding: 0;
+      gap: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .photo-wrap {
+      width: 100%;
+      min-height: 0;
+      height: auto;
+      max-height: min(58vh, 520px);
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .photo {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: min(58vh, 520px);
+      object-fit: contain;
+      border: 0;
+      outline: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+
+    .photo-wrap.image-failed {
+      border: 0;
+      background: transparent;
+    }
+
+    .archive-meta {
+      padding: 10px 2px 2px;
+      background: transparent;
+      border: 0;
+    }
+
+    .archive-source {
+      padding: 3px 2px 0;
+      border: 0;
+    }
+
+    @media (max-width: 700px) {
+      .wiki-card {
+        width: min(96%, 620px);
+        max-width: min(96%, 620px);
+        max-height: 96%;
+      }
+      .photo-wrap {
+        min-height: 0;
+        height: auto;
+        max-height: min(58vh, 500px);
+      }
+      .photo {
+        max-height: min(58vh, 500px);
+        max-width: 100%;
+      }
+      .archive-meta { padding-top: 8px; }
+    }
+
 </style>
 </head>
 
