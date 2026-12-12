@@ -44,9 +44,22 @@
       min-height: min(420px, 75vh);
       padding: clamp(14px, 2vw, 24px);
       border: 2px solid #333935;
-      border-radius: 42px / 32px;
-      background: linear-gradient(145deg, #1d211f, #0d0f0e);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, .7), inset 0 2px 4px rgba(255, 255, 255, .1);
+      border-radius: 48px / 36px;
+      background:
+        linear-gradient(145deg, #252b27 0%, #141815 48%, #090c0a 100%);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, .72),
+        inset 0 2px 5px rgba(255, 255, 255, .12),
+        inset 0 -7px 18px rgba(0, 0, 0, .48);
+    }
+
+    .monitor::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(255, 255, 255, .035);
+      border-radius: 42px / 31px;
+      pointer-events: none;
     }
 
     .screen {
@@ -56,10 +69,16 @@
       min-height: 0;
       overflow: hidden;
       isolation: isolate;
-      border: 2px solid rgba(0, 0, 0, .15);
-      border-radius: 32px / 24px;
-      background: radial-gradient(ellipse at 50% 43%, #f0f2ed 0%, var(--screen-bg) 70%, #d3d7cf 100%);
-      box-shadow: inset 0 0 40px rgba(0, 0, 0, .12), inset 0 0 4px rgba(0, 0, 0, .25);
+      border: 3px solid rgba(87, 96, 87, .30);
+      border-radius: 42px / 34px;
+      background:
+        radial-gradient(ellipse at 50% 43%, #f5f6f0 0%, #e8ebe4 48%, #d7dcd3 76%, #c6cdc4 100%);
+      box-shadow:
+        inset 0 0 46px rgba(0, 0, 0, .17),
+        inset 0 0 8px rgba(0, 0, 0, .24),
+        inset 0 2px 2px rgba(255, 255, 255, .72),
+        inset 0 -12px 22px rgba(22, 30, 23, .10);
+      filter: contrast(1.025) saturate(.96);
     }
 
     .screen::before {
@@ -70,9 +89,40 @@
       pointer-events: none;
       border-radius: inherit;
       background:
-        linear-gradient(to bottom, transparent 0 50%, rgba(0, 0, 0, .02) 50% 100%),
-        radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, .15) 100%);
-      background-size: 100% 4px, 100% 100%;
+        repeating-linear-gradient(
+          to bottom,
+          rgba(35, 44, 36, .055) 0,
+          rgba(35, 44, 36, .055) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        radial-gradient(ellipse at center, transparent 48%, rgba(9, 17, 11, .19) 100%);
+      opacity: .72;
+    }
+
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse at 50% 42%,
+          transparent 42%,
+          rgba(25, 35, 27, .035) 67%,
+          rgba(9, 16, 11, .20) 100%),
+        linear-gradient(128deg,
+          rgba(255, 255, 255, .32) 0%,
+          rgba(255, 255, 255, .10) 12%,
+          transparent 34%,
+          transparent 73%,
+          rgba(255, 255, 255, .09) 100%),
+        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .16), transparent 48%);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, .72),
+        inset 0 -14px 22px rgba(11, 18, 12, .12);
+      opacity: .70;
     }
 
     .start-overlay {
@@ -248,16 +298,20 @@
     }
 
     .wiki-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
+      background: rgba(250, 252, 247, .94);
+      border: 1px solid rgba(177, 186, 175, .82);
       padding: clamp(10px, 1.8vw, 16px);
       max-width: min(92%, 580px);
       max-height: 100%;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, .08);
-      border-radius: 2px;
+      box-shadow:
+        0 9px 26px rgba(22, 31, 23, .12),
+        0 1px 2px rgba(255, 255, 255, .72),
+        inset 0 0 0 1px rgba(255, 255, 255, .65);
+      border-radius: 4px;
+      backdrop-filter: blur(2px);
     }
 
     .photo-wrap {
@@ -266,6 +320,10 @@
       place-items: center;
       overflow: hidden;
       max-height: min(34vh, 240px);
+      border-radius: 2px;
+      box-shadow:
+        0 0 0 1px rgba(22, 31, 23, .16),
+        inset 0 0 12px rgba(0, 0, 0, .07);
     }
 
     .photo {
@@ -301,6 +359,7 @@
       font-size: clamp(11px, 1.5vw, 13px);
       line-height: 1.45;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-shadow: 0 0 .35px currentColor;
     }
 
     .caption a {
@@ -367,11 +426,21 @@
       white-space: nowrap;
       letter-spacing: .04em;
     }
-    .signal-dot { width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; border: 1px solid #444; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .signal-dot {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #444;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .28), 0 0 8px rgba(88, 125, 91, .18);
+    }
 
     .action-btns { grid-area: actions; display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
 
     @media (max-width: 560px) {
+      .screen { border-radius: 34px / 28px; }
+      .monitor { border-radius: 44px / 34px; }
       .footer { column-gap: 4px; row-gap: 3px; }
       .footer-brand { gap: 5px; }
       .footer-brand #loading-status { font-size: 9px; }
@@ -380,10 +449,24 @@
     }
 
     .retro-action-btn {
-      background: #d4d8d0; border: 1px solid #889088; border-right-color: #444; border-bottom-color: #444;
-      color: #1c211e; padding: 4px 7px; font: 700 10px "Courier New", Courier, monospace; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; justify-content: center; gap: 3px; box-shadow: 1px 1px 0 rgba(0,0,0,0.2);
-      min-width: 28px; height: 26px;
+      background: linear-gradient(145deg, #e0e4dc, #c8cec5);
+      border: 1px solid #899289;
+      border-right-color: #424a43;
+      border-bottom-color: #424a43;
+      color: #1c211e;
+      padding: 4px 7px;
+      font: 700 10px "Courier New", Courier, monospace;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow:
+        1px 1px 0 rgba(0, 0, 0, .22),
+        inset 0 1px 0 rgba(255, 255, 255, .58);
+      min-width: 28px;
+      height: 26px;
     }
     .retro-action-btn svg {
       width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
