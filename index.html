@@ -850,494 +850,273 @@
     
 
     
-    /* ---------- E.A.R.T.H. / reference-matched light CRT design ---------- */
-    :root {
-      color-scheme: light;
-      --screen-bg: #ecebea;
-      --screen-text: #424548;
-      --phosphor: #77c2bd;
-      --phosphor-bright: #8ccdc4;
-      --muted: #8a9091;
-      --warm-accent: #8caaa6;
-      --ease: cubic-bezier(.2, .75, .25, 1);
-    }
-
+    
+    /* ---------- E.A.R.T.H. classic desktop application interface ---------- */
+    html, body { width:100%; height:100%; min-height:100%; }
     body {
-      background:
-        radial-gradient(ellipse at 50% 48%, #252526 0%, #111112 58%, #050506 100%);
-      color: var(--screen-text);
-      padding: clamp(5px, 1.5vw, 18px);
+      display:block; margin:0; padding:0; overflow:hidden;
+      background:#fff; color:#242424; font-family:Tahoma,Arial,sans-serif;
     }
-
     .monitor {
-      width: min(100%, 1060px);
-      height: min(88vh, 790px);
-      min-height: min(440px, 78vh);
-      padding: clamp(9px, 1.35vw, 16px);
-      border: 1px solid #222426;
-      border-radius: 46px / 37px;
-      background:
-        linear-gradient(145deg, #414346 0%, #202123 24%, #101113 68%, #060607 100%);
-      box-shadow:
-        0 34px 90px rgba(0,0,0,.78),
-        0 0 0 2px rgba(0,0,0,.92),
-        inset 0 2px 5px rgba(255,255,255,.12),
-        inset 0 -10px 23px rgba(0,0,0,.78);
+      position:relative; isolation:isolate; width:100%; height:100dvh; min-height:420px;
+      padding:0; border:1px solid #0758d3; border-radius:0; background:#fff;
+      box-shadow:none; overflow:hidden;
     }
-
-    .monitor::before {
-      inset: 4px;
-      border: 1px solid rgba(255,255,255,.07);
-      border-radius: 42px / 33px;
-    }
-
+    .monitor::before { display:none; }
     .screen {
-      border: 2px solid rgba(30,32,34,.20);
-      border-radius: 40px / 32px;
-      background:
-        radial-gradient(ellipse at 50% 44%, #f1f0ef 0%, #e9e8e7 62%, #dedddb 100%);
-      box-shadow:
-        inset 0 0 48px rgba(0,0,0,.10),
-        inset 0 0 9px rgba(0,0,0,.12),
-        inset 0 2px 3px rgba(255,255,255,.78),
-        inset 0 -12px 25px rgba(0,0,0,.06);
-      filter: contrast(1.015) saturate(.92);
-      animation: earth-screen-glow 10s ease-in-out infinite;
+      position:relative; width:100%; height:100%; min-height:0; overflow:hidden;
+      border:0; border-radius:0; background:#fff; box-shadow:none; filter:none;
+      animation:none; isolation:isolate;
     }
+    .screen::before, .screen::after { display:none; }
 
-    @keyframes earth-screen-glow {
-      0%, 100% { filter: contrast(1.015) saturate(.92) brightness(1); }
-      50% { filter: contrast(1.025) saturate(.94) brightness(1.012); }
+    .window-titlebar {
+      position:absolute; z-index:40; top:0; left:0; right:0; height:31px;
+      display:grid; grid-template-columns:auto minmax(70px,1fr) auto;
+      align-items:center; gap:8px; padding:2px 5px 2px 7px;
+      background:linear-gradient(180deg,#3d91fb 0%,#1269e8 45%,#0753c9 100%);
+      border-bottom:1px solid #0346ae; color:#fff;
+      font:600 12px Tahoma,Arial,sans-serif;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
     }
-
-    .screen::before {
-      background:
-        repeating-linear-gradient(
-          to bottom,
-          rgba(52,58,58,.035) 0,
-          rgba(52,58,58,.035) 1px,
-          transparent 1px,
-          transparent 4px
-        ),
-        radial-gradient(ellipse at center, transparent 48%, rgba(25,25,25,.13) 100%);
-      opacity: .58;
-      mix-blend-mode: multiply;
+    .window-brand {
+      display:flex; align-items:center; gap:5px; min-width:74px; padding:0;
+      border:0; background:transparent; color:#fff;
+      font:700 12px Tahoma,Arial,sans-serif;
+      text-shadow:0 1px 1px rgba(0,0,0,.25); cursor:pointer;
     }
-
-    .screen::after {
-      background:
-        radial-gradient(ellipse at 50% 43%,
-          transparent 48%,
-          rgba(35,35,35,.035) 72%,
-          rgba(16,16,16,.16) 100%),
-        linear-gradient(128deg,
-          rgba(255,255,255,.30) 0%,
-          rgba(255,255,255,.09) 13%,
-          transparent 36%,
-          transparent 74%,
-          rgba(255,255,255,.06) 100%);
-      box-shadow:
-        inset 0 2px 4px rgba(255,255,255,.76),
-        inset 0 -13px 22px rgba(0,0,0,.08);
-      opacity: .72;
+    .window-brand img { width:15px; height:15px; object-fit:cover; border-radius:50%; }
+    .song-info {
+      min-width:0; overflow:hidden; text-align:center; white-space:nowrap;
+      text-overflow:ellipsis; color:#f4f7ff; font:11px Tahoma,Arial,sans-serif;
+      text-shadow:0 1px 1px rgba(0,0,0,.26);
     }
+    .window-controls { display:flex; align-items:center; gap:3px; }
+    .window-control {
+      position:relative; display:inline-flex; align-items:center; justify-content:center;
+      width:22px; min-width:22px; height:21px; padding:2px;
+      border:1px solid #b8d8ff; border-radius:3px;
+      background:linear-gradient(180deg,#78b8ff 0%,#2878e5 48%,#0955c2 100%);
+      color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.66),0 1px 1px rgba(0,0,0,.16);
+      cursor:pointer;
+    }
+    .window-control svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .window-control:hover { background:linear-gradient(180deg,#a1d0ff,#3687f1 52%,#1262d4); }
+    .window-control:active { transform:translateY(1px); filter:brightness(.94); }
+    .window-control-count { position:absolute; right:-3px; top:-5px; min-width:11px; padding:0 2px; border-radius:6px; background:#fff; color:#1253b6; font:700 8px Arial; text-align:center; }
+    .language-control { font:700 9px Tahoma,Arial,sans-serif; }
+    .min-control { margin-left:2px; }
+    .close-control {
+      border-color:#ffd0c7; background:linear-gradient(180deg,#ff9a87,#ec4b39 52%,#bd211d);
+      font:700 19px/14px Arial,sans-serif;
+    }
+    .close-control:hover { background:linear-gradient(180deg,#ffb2a3,#fa6552 52%,#d42d27); }
 
     .content {
-      grid-template-rows: minmax(0, 1fr) auto;
-      gap: 3px;
-      padding: clamp(18px, 3.5vw, 38px) clamp(18px, 5vw, 54px) clamp(12px, 2vw, 20px);
+      position:absolute; inset:31px 0 0; display:grid;
+      grid-template-rows:minmax(0,1fr) auto; gap:0;
+      padding:0 clamp(10px,3vw,28px) 4px;
     }
-
+    .content::before { content:none !important; display:none !important; }
     .image-stage {
-      border: 0;
-      background: transparent;
+      position:relative; display:grid; place-items:center; min-height:0; overflow:hidden;
+      border:0; background:#fff; cursor:pointer;
     }
+    .slide {
+      position:absolute; inset:0; display:flex; justify-content:center; align-items:center;
+      opacity:0; transform:translate3d(18px,0,0); filter:none;
+      transition:opacity .42s ease,transform .48s ease; will-change:opacity,transform;
+    }
+    .slide.active { opacity:1; transform:none; filter:none; }
+    .slide.exit-next,.slide.exit-prev { opacity:0; transform:translate3d(-18px,0,0); filter:none; }
+    .slide.enter-from-left { transform:translate3d(18px,0,0); }
 
     .wiki-card {
-      width: min(74%, 620px);
-      max-width: min(74%, 620px);
-      max-height: 100%;
-      gap: 0;
-      padding: 0;
-      overflow: hidden;
-      border: 1px solid rgba(65,68,68,.12);
-      border-radius: 2px;
-      background: rgba(250,250,249,.92);
-      box-shadow:
-        0 2px 7px rgba(30,30,30,.08),
-        0 0 1px rgba(0,0,0,.14);
-      backdrop-filter: none;
+      width:min(76%,690px); max-width:690px; max-height:86%;
+      display:flex; flex-direction:column; gap:0; padding:10px; overflow:hidden;
+      border:1px solid #d3d6d6; border-radius:0; background:#fafbfb;
+      box-shadow:0 0 0 1px #f0f0f0,0 1px 3px rgba(0,0,0,.08); backdrop-filter:none;
     }
-
     .photo-wrap {
-      width: 100%;
-      max-height: min(42vh, 370px);
-      border: 0;
-      border-radius: 0;
-      background: #e5e4e2;
-      box-shadow: none;
+      position:relative; display:grid; place-items:center; width:100%;
+      min-height:clamp(150px,30vh,300px); max-height:min(41vh,340px);
+      padding:3px; overflow:hidden; border:1px solid #cfd3d3; border-radius:0;
+      background:#f7f8f8; box-shadow:inset 0 0 0 1px #fff;
     }
-
     .photo {
-      max-width: 100%;
-      max-height: min(42vh, 370px);
-      filter: none;
-      animation: photo-arrive .65s ease both;
+      display:block; width:100%; height:100%; max-width:100%; max-height:min(40vh,330px);
+      object-fit:contain; opacity:0; filter:none; animation:none;
+      transition:opacity .22s ease; background:#f7f8f8;
     }
-
-    .caption-box {
-      align-items: flex-start;
-      padding: 7px 9px 8px;
-      gap: 10px;
-      border-top: 1px solid rgba(0,0,0,.055);
-      background: rgba(250,250,249,.96);
-    }
-
-    .caption-box::after {
-      content: "▢";
-      flex: 0 0 auto;
-      margin-top: 1px;
-      color: #777d7d;
-      font: 13px/1 Arial, sans-serif;
-    }
-
-    .caption {
-      color: #4b5052;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: clamp(12px, 1.45vw, 15px);
-      line-height: 1.42;
-      letter-spacing: 0;
-      text-shadow: none;
-    }
-
-    .caption a {
-      color: #588f91;
-      text-decoration: none;
-    }
-
-    .caption a:hover { text-decoration: underline; }
-
-    .item-description {
-      color: #62696a;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 12px;
-    }
-
-    .ambient-card {
-      color: rgba(93,147,145,.82);
-      gap: 12px;
-    }
-
-    .ambient-symbol {
-      border-color: rgba(113,174,169,.55);
-      color: #7bbdb7;
-      box-shadow: 0 1px 9px rgba(82,150,145,.12);
-    }
-
-    .ambient-name {
-      color: #75b8b1;
-      text-shadow: 1px 1px 0 rgba(255,255,255,.75), 2px 2px 1px rgba(40,70,70,.18);
-      letter-spacing: .18em;
-    }
-
-    .ambient-detail { color: #929797; }
+    .photo-wrap.image-loaded .photo { opacity:1; }
+    .image-load-message { color:#777; font:11px Tahoma,Arial,sans-serif; letter-spacing:.04em; }
+    .photo-wrap.image-failed { background:#f5f5f5; border-color:#dedede; }
+    .archive-meta { padding:9px 4px 4px; color:#333; font-family:Arial,Helvetica,sans-serif; line-height:1.35; }
+    .archive-title { margin:0 0 2px; color:#456f96; font-size:14px; line-height:1.35; }
+    .archive-description { color:#303030; font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
+    .archive-source { padding:2px 4px 1px; color:#858585; font:9px Arial,Helvetica,sans-serif; text-decoration:underline; text-decoration-color:#b9b9b9; }
+    .ambient-card { color:#456f96; text-align:center; gap:8px; }
+    .ambient-symbol { width:54px; height:54px; border:1px solid #a9c0d7; border-radius:50%; display:grid; place-items:center; font:30px Georgia,serif; }
+    .ambient-name { color:#486f96; font:italic 700 22px Georgia,serif; letter-spacing:.05em; }
 
     .footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 50px;
-      color: #78bebb;
-      font: 500 clamp(15px, 2.15vw, 23px)/1.2 Arial, Helvetica, sans-serif;
-      letter-spacing: 0;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      min-height:72px; padding:3px 4px 0; color:#222;
+      font:14px/1.35 Georgia,"Times New Roman",serif;
     }
-
-    .footer-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
+    .tip-area { display:flex; align-items:center; gap:10px; width:min(58%,560px); min-width:0; color:#333; }
+    .tip-icon {
+      display:grid; place-items:center; flex:0 0 auto; width:46px; height:48px;
+      color:#2c78bd; font:italic 700 42px/1 Georgia,serif;
+      text-shadow:1px 2px 1px rgba(0,0,0,.24),-1px -1px 0 #d9f0ff;
     }
-
-    #loading-status {
-      color: #78bebb;
-      font: 500 clamp(17px, 2.45vw, 27px)/1.1 Arial, Helvetica, sans-serif;
-      letter-spacing: -.035em;
-      text-shadow: 0 1px 0 rgba(255,255,255,.78), 0 0 5px rgba(95,183,177,.18);
-    }
-
+    #tip-text { display:block; max-width:48ch; font:14px/1.28 Georgia,"Times New Roman",serif; }
+    .footer-loading { display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; color:#64737b; }
     .signal-dot {
-      width: clamp(34px, 5.2vw, 54px);
-      height: clamp(34px, 5.2vw, 54px);
-      border: 1px solid rgba(80,110,112,.18);
-      box-shadow: 0 1px 4px rgba(0,0,0,.16);
+      width:clamp(34px,5vw,50px); height:clamp(34px,5vw,50px);
+      flex:0 0 auto; object-fit:cover; border:0; border-radius:50%; box-shadow:none;
     }
-
-    .footer-brand #info-btn {
-      width: 20px;
-      min-width: 20px;
-      height: 20px;
-      padding: 2px;
-      border: 0;
-      background: transparent;
-      color: #8a9695;
-      box-shadow: none;
-      opacity: .35;
+    #loading-status {
+      display:inline-block; min-width:90px; color:#68777e;
+      font:clamp(22px,3vw,32px)/1 Georgia,"Times New Roman",serif;
+      letter-spacing:.02em; white-space:nowrap;
     }
-
-    .footer-brand #info-btn svg { width: 13px; height: 13px; }
-
-    .action-btns {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      opacity: .52;
-      transition: opacity .2s ease;
-    }
-
-    .action-btns:hover,
-    .action-btns:focus-within { opacity: 1; }
-
-    .retro-action-btn {
-      width: 25px;
-      min-width: 25px;
-      height: 25px;
-      padding: 4px;
-      border: 1px solid rgba(93,110,110,.18);
-      border-radius: 2px;
-      background: rgba(255,255,255,.28);
-      color: #667475;
-      box-shadow: none;
-      transition: background .18s ease, color .18s ease, opacity .18s ease;
-    }
-
-    .retro-action-btn svg { width: 13px; height: 13px; color: inherit; }
-    .retro-action-btn:hover {
-      background: rgba(255,255,255,.72);
-      color: #4b9290;
-      box-shadow: none;
-    }
-
-    .ready-row { display: none; }
+    .ready-row { display:none; }
 
     .start-overlay {
-      justify-content: space-evenly;
-      gap: 0;
-      padding: 8% 5%;
-      background:
-        radial-gradient(ellipse at 50% 44%, #f3f2f1 0%, #e9e8e7 70%, #dfdedc 100%);
-      color: #585d5e;
+      position:absolute; z-index:20; inset:31px 0 0;
+      display:flex; justify-content:center; align-items:center; padding:16px;
+      background:#fff; color:#252525; text-align:center;
+      opacity:1; visibility:visible; transition:opacity .28s ease,visibility .28s ease;
     }
-
-    .start-overlay::before {
-      background:
-        repeating-linear-gradient(to bottom, rgba(62,68,68,.035) 0, rgba(62,68,68,.035) 1px, transparent 1px, transparent 4px),
-        radial-gradient(ellipse at center, transparent 52%, rgba(20,20,20,.13) 100%);
-      opacity: .52;
-      mix-blend-mode: multiply;
-    }
-
-    .start-overlay::after { content: none; }
-
-    .start-overlay > * { position: relative; z-index: 1; }
-
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(0px, 1vw, 12px);
-      width: min(90%, 760px);
-      min-height: 22%;
-    }
-
+    .start-overlay::before { content:none !important; display:none !important; }
+    .start-overlay.dismissed { opacity:0; visibility:hidden; pointer-events:none; }
+    .start-panel { display:flex; flex-direction:column; align-items:center; justify-content:center; width:min(90%,320px); gap:3px; }
     .earth-mark {
-      display: block;
-      width: clamp(88px, 16vw, 176px);
-      flex: 0 0 auto;
-      aspect-ratio: 1;
-      object-fit: contain;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-      filter: saturate(.72) contrast(.93);
+      display:block; width:clamp(112px,22vw,190px); height:clamp(112px,22vw,190px);
+      object-fit:contain; border:0; border-radius:50%; box-shadow:none; filter:none; margin-bottom:13px;
     }
-
     .brand {
-      margin: 0;
-      color: #82bfb6;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: clamp(31px, 6.8vw, 76px);
-      font-weight: 800;
-      letter-spacing: .035em;
-      line-height: 1;
-      white-space: nowrap;
-      text-shadow:
-        1px 1px 0 #d2e5df,
-        2px 2px 0 #70a99e,
-        3px 3px 0 #628f88,
-        4px 5px 2px rgba(42,58,56,.28),
-        0 0 10px rgba(116,185,174,.25);
+      margin:0; color:#252525;
+      font:bold italic clamp(34px,6vw,56px)/1 Arial,Helvetica,sans-serif;
+      letter-spacing:-.045em; text-shadow:1px 1px 0 rgba(0,0,0,.12);
+    }
+    .version-label { margin:0 0 2px; color:#999; font:9px Arial,Helvetica,sans-serif; letter-spacing:.03em; }
+    .start-actions { display:flex; flex-direction:column; width:min(100%,256px); gap:3px; margin-top:0; }
+    .classic-button {
+      min-height:34px; border:1px solid #555; border-top-color:#fff; border-left-color:#fff;
+      border-radius:0; background:linear-gradient(180deg,#fafafa,#e8e8e8); color:#111;
+      box-shadow:2px 2px 0 rgba(0,0,0,.18),inset 0 1px 0 #fff;
+      font:bold italic 13px Arial,Helvetica,sans-serif; cursor:pointer;
+    }
+    .classic-button:hover { background:linear-gradient(180deg,#fff,#edf5ff); border-color:#3b79c3; }
+    .classic-button:active { transform:translate(1px,1px); box-shadow:1px 1px 0 rgba(0,0,0,.15); }
+    .start-sound-btn {
+      position:absolute; right:12px; bottom:12px; width:30px; height:30px;
+      border:0; background:transparent; color:#222; font:28px/1 Arial,sans-serif; cursor:pointer;
     }
 
-    .subtitle { display: none; }
+    .modal-overlay { position:absolute; inset:31px 0 0; z-index:50; background:rgba(20,35,55,.32); backdrop-filter:blur(1px); }
+    .modal-box { width:min(92%,480px); border:1px solid #7a9bc5; border-radius:2px; background:#f7f8fa; color:#222; box-shadow:3px 4px 12px rgba(0,0,0,.24); }
+    .modal-header { padding:7px 9px; background:linear-gradient(180deg,#3989ec,#0756c8); color:#fff; font:bold 12px Tahoma,Arial,sans-serif; }
+    .modal-close { border:1px solid #e5f0ff; border-radius:2px; background:linear-gradient(180deg,#ff9b8b,#dc3429); color:white; cursor:pointer; }
+    .modal-body { color:#333; font:13px/1.5 Arial,Helvetica,sans-serif; }
+    .saved-item-row { background:#fff; border:1px solid #d8dce0; border-radius:0; }
+    .saved-thumb { border:1px solid #c9cdd1; border-radius:0; }
+    .saved-title,.saved-title a { color:#304f70; }
+    .saved-remove { background:#eee; border:1px solid #aaa; color:#8a312b; border-radius:0; }
 
-    .start-btn {
-      padding: 8px 12px;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: #777c7c;
-      font: 500 clamp(19px, 3vw, 29px)/1.2 Arial, Helvetica, sans-serif;
-      letter-spacing: 0;
-      text-transform: none;
-      box-shadow: none;
-      text-shadow: 0 1px 1px rgba(255,255,255,.85);
+    .window-control:focus-visible,.classic-button:focus-visible,.start-sound-btn:focus-visible { outline:2px solid #ffcf43; outline-offset:1px; }
+    .monitor.minimized { height:31px; min-height:31px; }
+    .monitor.minimized .content,.monitor.minimized .start-overlay { display:none; }
+
+    @media (max-width:700px) {
+      .window-titlebar { height:31px; grid-template-columns:auto minmax(0,1fr) auto; gap:4px; padding:2px 3px; }
+      .window-brand { min-width:55px; font-size:11px; gap:3px; }
+      .window-brand img { width:13px; height:13px; }
+      .song-info { font-size:9px; }
+      .window-controls { gap:2px; }
+      .window-control { width:20px; min-width:20px; height:20px; }
+      .window-control svg { width:12px; height:12px; }
+      .window-control-count { font-size:7px; }
+      .content { padding:0 5px 2px; }
+      .wiki-card { width:min(92%,560px); max-width:560px; padding:7px; max-height:88%; }
+      .photo-wrap { min-height:clamp(150px,29vh,270px); max-height:37vh; }
+      .photo { max-height:36vh; }
+      .archive-meta { padding:7px 2px 3px; }
+      .archive-title,.archive-description { font-size:12px; }
+      .archive-source { font-size:8px; }
+      .footer { min-height:64px; padding:3px 4px 0; gap:6px; }
+      .tip-area { width:58%; gap:5px; }
+      .tip-icon { width:30px; height:36px; font-size:32px; }
+      #tip-text { font-size:11px; }
+      .footer-loading { gap:4px; }
+      .signal-dot { width:34px; height:34px; }
+      #loading-status { min-width:0; font-size:clamp(18px,5vw,25px); }
+      .earth-mark { width:clamp(112px,34vw,158px); height:clamp(112px,34vw,158px); }
+      .brand { font-size:clamp(36px,10vw,49px); }
+      .start-panel { width:min(88%,300px); }
+      .start-actions { width:min(100%,245px); }
+    }
+    @media (max-width:390px) {
+      .window-controls { gap:1px; }
+      .window-control { width:18px; min-width:18px; height:19px; padding:1px; }
+      .song-info { font-size:8px; }
+      .window-brand { min-width:48px; font-size:10px; }
+      .tip-area { width:56%; }
+      #tip-text { font-size:10px; }
+      .signal-dot { width:29px; height:29px; }
+      #loading-status { font-size:18px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .slide,.photo,.start-overlay,.window-control { transition:none; animation:none; }
     }
 
-    .start-btn:hover {
-      background: transparent;
-      color: #5a9d9a;
-      box-shadow: none;
-    }
-
-    .modal-overlay {
-      background: rgba(32,34,34,.34);
-      backdrop-filter: blur(2px);
-    }
-
-    .modal-box {
-      background: #efeeec;
-      border: 1px solid #c9c8c6;
-      border-radius: 3px;
-      box-shadow: 0 8px 24px rgba(0,0,0,.20);
-      color: #414647;
-    }
-
-    .modal-header {
-      background: #e0e5e2;
-      color: #4d6665;
-      border-bottom: 1px solid #cbd2cf;
-      letter-spacing: .04em;
-    }
-
-    .modal-close {
-      background: #d8dedb;
-      border: 1px solid #aebbb7;
-      color: #5b7471;
-      border-radius: 2px;
-    }
-
-    .modal-body { color: #4e5555; }
-
-    .saved-item-row {
-      background: #f7f7f5;
-      border: 1px solid #d5d6d3;
-      border-radius: 2px;
-    }
-
-    .saved-thumb { border: 1px solid #c2c7c4; border-radius: 0; }
-    .saved-title, .saved-title a { color: #414647; }
-
-    .saved-remove {
-      background: #e8e9e6;
-      border: 1px solid #c4c8c4;
-      color: #648d89;
-      border-radius: 2px;
-    }
-
-    .retro-action-btn:focus-visible,
-    .start-btn:focus-visible,
-    .modal-close:focus-visible {
-      outline: 2px solid #79bcb5;
-      outline-offset: 3px;
-    }
-
-    @media (max-width: 560px) {
-      .monitor {
-        width: 100%;
-        height: 90vh;
-        min-height: 0;
-        padding: 7px;
-        border-radius: 30px / 25px;
-      }
-
-      .screen { border-radius: 25px / 21px; }
-      .content { padding: 14px 12px 10px; gap: 2px; }
-      .wiki-card {
-        width: min(84%, 500px);
-        max-width: min(84%, 500px);
-      }
-      .photo-wrap, .photo { max-height: min(38vh, 330px); }
-      .caption-box { padding: 6px 7px; }
-      .caption { font-size: 11px; }
-      .footer { min-height: 43px; }
-      #loading-status { font-size: 19px; }
-      .signal-dot { width: 38px; height: 38px; }
-      .action-btns { gap: 2px; opacity: .60; }
-      .retro-action-btn { width: 22px; min-width: 22px; height: 22px; }
-      .brand-lockup { width: 96%; gap: 0; }
-      .earth-mark { width: clamp(78px, 23vw, 116px); }
-      .brand { font-size: clamp(27px, 8vw, 43px); letter-spacing: .01em; }
-      .start-btn { font-size: clamp(18px, 5vw, 23px); }
-    }
-
-    @media (max-height: 640px) and (min-width: 561px) {
-      .monitor { height: 94vh; min-height: 0; }
-      .content { padding-top: 12px; padding-bottom: 8px; }
-      .photo-wrap, .photo { max-height: min(36vh, 270px); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .screen { animation: none; }
-      .action-btns { transition: none; }
-    }
-
-
-    /* Keep the actual photograph visible inside the reference-style frame. */
-    .wiki-card { width: min(74%, 620px); max-width: min(74%, 620px); }
-    .photo-wrap {
-      width: 100%;
-      min-height: clamp(170px, 30vh, 320px);
-      max-height: min(42vh, 370px);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(217,218,215,.54));
-    }
-    .photo {
-      display: block;
-      width: auto;
-      height: auto;
-      max-width: 100%;
-      max-height: min(42vh, 370px);
-      object-fit: contain;
-      opacity: 0;
-      transition: opacity .24s ease;
-    }
-    .photo-wrap.image-loaded .photo { opacity: 1; }
-    .image-load-message {
-      color: #858b8a;
-      font: 600 10px/1.4 ui-monospace, Menlo, Consolas, monospace;
-      letter-spacing: .12em;
-    }
-    .photo-wrap.image-failed {
-      border: 1px solid rgba(120,130,130,.16);
-      background: rgba(230,229,226,.76);
-    }
-    @media (max-width: 560px) {
-      .wiki-card { width: min(84%, 500px); max-width: min(84%, 500px); }
-      .photo-wrap { min-height: clamp(150px, 28vh, 260px); }
-      .photo { max-height: min(38vh, 330px); }
-    }
-
-</style>
+  </style>
 </head>
 
 <body>
-  <main class="monitor" aria-label="E.A.R.T.H. vintage monitor display">
+  <main class="monitor" id="earth-window" aria-label="E.A.R.T.H. visual archive window">
     <section class="screen" aria-label="Random visual archive">
+      <header class="window-titlebar">
+        <button class="window-brand" id="window-brand" type="button" title="Earth">
+          <img src="https://raw.githubusercontent.com/starr702/E.A.R.T.H-ARCHIVE/main/Earth.gif" alt="" aria-hidden="true">
+          <span>Earth</span>
+        </button>
+        <div class="song-info" id="song-info">Song info appears when music starts</div>
+        <div class="window-controls">
+          <button id="sound-btn" class="window-control" type="button" title="Mute / Unmute audio" aria-label="Mute or unmute audio">
+            <svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>
+          </button>
+          <button id="prev-btn" class="window-control" type="button" title="Previous image" aria-label="Previous image">
+            <svg viewBox="0 0 24 24"><path d="M7 5v14M19 6l-9 6 9 6z"/></svg>
+          </button>
+          <button id="skip-btn" class="window-control" type="button" title="Next image" aria-label="Next image">
+            <svg viewBox="0 0 24 24"><path d="M17 5v14M5 6l9 6-9 6z"/></svg>
+          </button>
+          <button id="pause-btn" class="window-control" type="button" title="Pause / Resume" aria-label="Pause or resume slideshow">
+            <svg id="pause-icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button id="save-btn" class="window-control" type="button" title="Save image" aria-label="Save image">
+            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          </button>
+          <button id="fav-btn" class="window-control" type="button" title="Saved archive" aria-label="Open saved archive">
+            <svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>
+            <span id="fav-count" class="window-control-count">0</span>
+          </button>
+          <button id="lang-btn" class="window-control language-control" type="button" title="Switch language">
+            <span id="lang-label">AR</span>
+          </button>
+          <button id="info-btn" class="window-control" type="button" title="About / queue info" aria-label="About Earth">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>
+          </button>
+          <button id="minimize-btn" class="window-control min-control" type="button" title="Minimize window" aria-label="Minimize window">
+            <svg viewBox="0 0 24 24"><path d="M5 18h14"/></svg>
+          </button>
+          <button id="close-window-btn" class="window-control close-control" type="button" title="Return to start" aria-label="Return to start">×</button>
+        </div>
+      </header>
 
-      <!-- Saved Modal -->
       <div class="modal-overlay" id="saved-modal">
         <div class="modal-box">
           <div class="modal-header">
@@ -1348,11 +1127,10 @@
         </div>
       </div>
 
-      <!-- Info Modal -->
       <div class="modal-overlay" id="info-modal">
         <div class="modal-box">
           <div class="modal-header">
-            <span id="modal-info-title">ℹ SYSTEM INFO</span>
+            <span id="modal-info-title">CREDITS</span>
             <button class="modal-close" id="close-info-modal">✕</button>
           </div>
           <div class="modal-body" id="info-body-content"></div>
@@ -1360,49 +1138,25 @@
       </div>
 
       <div class="content">
-        <div class="image-stage" id="image-stage" aria-live="polite" title="Double click to skip">
+        <div class="image-stage" id="image-stage" aria-live="polite" title="Click to skip to the next image">
           <div class="slide active" id="slide-a">
             <div class="ambient-card" aria-hidden="true">
               <div class="ambient-symbol">◉</div>
-              <div class="ambient-name">E.A.R.T.H. ARCHIVE</div>
-              <div class="ambient-detail">A WINDOW INTO THE UNEXPECTED</div>
+              <div class="ambient-name">EARTH</div>
             </div>
           </div>
           <div class="slide" id="slide-b"></div>
         </div>
 
         <footer class="footer">
-          <div class="footer-brand">
-            <img src="https://raw.githubusercontent.com/starr702/E.A.R.T.H-ARCHIVE/main/Earth.gif" alt="Earth" class="signal-dot" aria-hidden="true">
-            <span id="loading-status">loading...</span>
-            <button id="info-btn" type="button" class="retro-action-btn" title="Queue info">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            </button>
+          <div class="tip-area">
+            <span class="tip-icon" aria-hidden="true">?</span>
+            <span id="tip-text">Tip: Click anywhere on the window to play the soundtrack.</span>
           </div>
-
-          <div class="action-btns">
-            <button id="prev-btn" type="button" class="retro-action-btn" title="Previous Image">
-              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <button id="skip-btn" type="button" class="retro-action-btn" title="Skip to Next">
-              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-            <button id="pause-btn" type="button" class="retro-action-btn" title="Pause / Resume">
-              <svg id="pause-icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-            </button>
-            <button id="save-btn" type="button" class="retro-action-btn" title="Save to archive">
-              <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-            </button>
-            <button id="fav-btn" type="button" class="retro-action-btn" title="View Saved">
-              <svg viewBox="0 0 24 24" style="fill:currentColor;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              <span id="fav-count" class="btn-label">0</span>
-            </button>
-            <button id="lang-btn" type="button" class="retro-action-btn" title="Switch Language">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <span id="lang-label" class="btn-label">AR</span>
-            </button>
+          <div class="footer-loading">
+            <img src="https://raw.githubusercontent.com/starr702/E.A.R.T.H-ARCHIVE/main/Earth.gif" alt="" class="signal-dot" aria-hidden="true">
+            <span id="loading-status">Loading . . .</span>
           </div>
-
           <div class="ready-row">
             <span id="ready-count" class="ready-count" aria-live="polite" title="Images ready in the queue">0 READY</span>
           </div>
@@ -1410,17 +1164,16 @@
       </div>
 
       <div class="start-overlay" id="start-overlay">
-        <div class="brand-lockup">
+        <div class="start-panel">
           <img src="https://raw.githubusercontent.com/starr702/E.A.R.T.H-ARCHIVE/main/Earth.gif" alt="Earth" class="earth-mark" aria-hidden="true">
-          <h1 class="brand" id="start-brand">E.A.R.T.H.</h1>
+          <h1 class="brand" id="start-brand">Earth</h1>
+          <div class="version-label">v2.26.11.25.13.47</div>
+          <div class="start-actions">
+            <button class="classic-button start-btn" id="play-btn" type="button">Start</button>
+            <button class="classic-button credits-btn" id="credits-btn" type="button">Credits</button>
+          </div>
         </div>
-        <p class="subtitle" id="start-subtitle">
-          A living visual archive from Are.na's Wiki Poetics channel.<br>
-          Quiet visuals from the world around us.
-        </p>
-        <button class="start-btn" id="play-btn" type="button">
-          PRESS [SPACE] OR CLICK TO START
-        </button>
+        <button id="start-sound-btn" class="start-sound-btn" type="button" aria-label="Start soundtrack" title="Start soundtrack">▷</button>
       </div>
     </section>
   </main>
@@ -1452,6 +1205,15 @@
       const langBtn = document.getElementById('lang-btn');
       const langLabel = document.getElementById('lang-label');
       const stage = document.getElementById('image-stage');
+      const monitor = document.getElementById('earth-window');
+      const songInfo = document.getElementById('song-info');
+      const tipText = document.getElementById('tip-text');
+      const soundBtn = document.getElementById('sound-btn');
+      const minimizeBtn = document.getElementById('minimize-btn');
+      const closeWindowBtn = document.getElementById('close-window-btn');
+      const creditsBtn = document.getElementById('credits-btn');
+      const startSoundBtn = document.getElementById('start-sound-btn');
+      const windowBrand = document.getElementById('window-brand');
 
       const savedModal = document.getElementById('saved-modal');
       const closeModal = document.getElementById('close-modal');
@@ -1471,15 +1233,15 @@
       const strings = {
         en: {
           title: "E.A.R.T.H. — Random Visual Archive",
-          brand: "E.A.R.T.H.",
+          brand: "Earth",
           subtitle: "A living visual archive from Are.na's Wiki Poetics channel.<br>Quiet images from the world around us.",
-          startBtn: "Press [space] to play",
+          startBtn: "Start",
           ready: "READY",
-          loading: "ARE.NA loading...",
+          loading: "Loading . . .",
           connectionError: "ARE.NA CONNECTION ERROR",
           endChannel: "END OF CHANNEL",
           savedModalTitle: "📁 SAVED ARCHIVE",
-          infoModalTitle: "ℹ SYSTEM INFO",
+          infoModalTitle: "CREDITS",
           noSaved: "No saved items yet.",
           caption: "From Are.na · Wiki Poetics",
           captionCommons: "From Are.na · Wiki Poetics",
@@ -1494,13 +1256,13 @@
           title: "E.A.R.T.H. — الأرشيف البصري العشوائي",
           brand: "E.A.R.T.H.",
           subtitle: "أرشيف بصري حي من قناة Wiki Poetics على Are.na.<br>صور هادئة من العالم من حولنا.",
-          startBtn: "اضغط [مسافة] للبدء",
+          startBtn: "ابدأ",
           ready: "جاهز",
-          loading: "جارٍ تحميل صور ARE.NA...",
+          loading: "جارٍ التحميل . . .",
           connectionError: "تعذر الاتصال بـ ARE.NA",
           endChannel: "وصلت إلى نهاية القناة",
           savedModalTitle: "📁 الأرشيف المحفوظ",
-          infoModalTitle: "ℹ معلومات النظام",
+          infoModalTitle: "حول Earth",
           noSaved: "لا توجد عناصر محفوظة حتى الآن.",
           caption: "من قناة Wiki Poetics على Are.na",
           captionCommons: "من قناة Wiki Poetics على Are.na",
@@ -1930,7 +1692,6 @@
 
       function makeSlideContent(slide, item) {
         slide.replaceChildren();
-        const s = strings[currentLang];
 
         const card = document.createElement('div');
         card.className = 'wiki-card';
@@ -1947,7 +1708,6 @@
           image.loading = 'eager';
           image.draggable = false;
 
-          // Try every available Are.na resolution if a CDN variant is unavailable.
           const imageSources = Array.isArray(item.imageUrls) && item.imageUrls.length
             ? item.imageUrls
             : [item.imageUrl];
@@ -1973,24 +1733,35 @@
         } else {
           const noImage = document.createElement('div');
           noImage.className = 'ambient-card image-failed';
-          noImage.innerHTML = '<div class="ambient-symbol">◉</div><div class="ambient-name">ARE.NA ARCHIVE</div><div class="ambient-detail">NO IMAGE URL IN THIS BLOCK</div>';
+          noImage.innerHTML = '<div class="ambient-symbol">◉</div><div class="ambient-name">ARE.NA ARCHIVE</div>';
           card.appendChild(noImage);
         }
 
-        const captionBox = document.createElement('div');
-        captionBox.className = 'caption-box';
+        const meta = document.createElement('div');
+        meta.className = 'archive-meta';
 
-        const caption = document.createElement('div');
-        caption.className = 'caption';
-
-        const descriptionText = cleanDisplayText(item.description) || cleanDisplayText(item.title) || cleanDisplayText(item.alt) || "";
-        if (descriptionText) {
-          caption.textContent = descriptionText;
-          captionBox.append(caption);
-          card.append(captionBox);
+        const titleText = cleanDisplayText(item.title);
+        const descriptionText = cleanDisplayText(item.description);
+        if (titleText) {
+          const title = document.createElement('div');
+          title.className = 'archive-title';
+          title.textContent = titleText;
+          meta.appendChild(title);
         }
-        slide.appendChild(card);
+        if (descriptionText && descriptionText.toLowerCase() !== titleText.toLowerCase()) {
+          const description = document.createElement('div');
+          description.className = 'archive-description';
+          description.textContent = descriptionText;
+          meta.appendChild(description);
+        }
+        if (meta.childElementCount) card.appendChild(meta);
 
+        const source = document.createElement('div');
+        source.className = 'archive-source';
+        source.textContent = 'Are.na · Wiki Poetics';
+        card.appendChild(source);
+
+        slide.appendChild(card);
         currentItem = item;
       }
 
@@ -2078,7 +1849,9 @@
         isPlaying = true;
         overlay.classList.add('dismissed');
         audio.volume = 0.36;
-        audio.play().catch(() => {});
+        audio.play()
+          .then(() => { songInfo.textContent = "Song playing · E.A.R.T.H. ambient archive"; })
+          .catch(() => { songInfo.textContent = "Audio unavailable"; });
         topUpQueue();
 
         // Show an image that was preloaded before the user pressed Start.
@@ -2092,6 +1865,53 @@
       /* ---------- Events ---------- */
 
       playButton.addEventListener('click', startApp);
+      creditsBtn.addEventListener('click', () => {
+        document.getElementById("modal-info-title").textContent = strings[currentLang].infoModalTitle;
+        infoModal.classList.add('active');
+      });
+
+      function returnToStart() {
+        if (timer) clearTimeout(timer);
+        isPlaying = false;
+        isPaused = false;
+        isAdvancing = false;
+        audio.pause();
+        overlay.classList.remove('dismissed');
+        songInfo.textContent = "Song info appears when music starts";
+      }
+
+      closeWindowBtn.addEventListener('click', returnToStart);
+      minimizeBtn.addEventListener('click', () => monitor.classList.add('minimized'));
+      windowBrand.addEventListener('click', () => monitor.classList.remove('minimized'));
+      soundBtn.addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        soundBtn.style.opacity = audio.muted ? ".48" : "1";
+      });
+      startSoundBtn.addEventListener('click', startApp);
+
+      const tips = {
+        en: [
+          "Tip: Click anywhere on the window to play the soundtrack.",
+          "Tip: Use the arrow buttons to browse the archive.",
+          "Tip: Save images to keep them in your personal archive.",
+          "Tip: Press Space to start the visual archive."
+        ],
+        ar: [
+          "تلميح: اضغط داخل النافذة لتشغيل الصوت.",
+          "تلميح: استخدم الأسهم للتنقل بين الصور.",
+          "تلميح: احفظ الصور للعودة إليها لاحقًا.",
+          "تلميح: اضغط مسافة لبدء الأرشيف."
+        ]
+      };
+      let tipIndex = 0;
+      function rotateTip() {
+        const items = tips[currentLang] || tips.en;
+        tipText.textContent = items[tipIndex % items.length];
+        tipIndex++;
+      }
+      rotateTip();
+      window.setInterval(rotateTip, 8500);
+
       document.addEventListener('keydown', (e) => {
         if (e.code === 'Space' && !isPlaying) {
           e.preventDefault();
