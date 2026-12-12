@@ -659,19 +659,24 @@
       const ARENA_CHANNEL_URL = "https://www.are.na/chaski-_/wiki-poetics";
       const ARENA_API = "https://api.are.na/v3/channels/wiki-poetics/contents";
       const PAGE_SIZE = 24;
+      const RANDOM_PAGES_PER_BATCH = 4;
       const MAX_QUEUE_SIZE = 8;
       const MAX_CONCURRENT_IMAGES = 3;
       const REQUEST_TIMEOUT_MS = 15000;
-      const MAX_EMPTY_PAGES_PER_WORKER = 5;
+      const MAX_EMPTY_PAGES_PER_WORKER = 8;
 
       const queue = [];
       const candidatePool = [];
       const seenKeys = new Set();
+      const requestedPages = new Set();
       const history = [];
       let historyIndex = -1;
-      let currentPage = 1;
+      let totalPages = null;
       let hasMorePages = true;
       let pageLoadPromise = null;
+      let randomBatchPagesLoaded = 0;
+      let randomBatchReady = false;
+      let randomBatchPromise = null;
 
       let savedItems = [];
       try {
@@ -866,34 +871,62 @@
         }
       }
 
-      // Fetch one small page at a time. Later pages are requested only when the queue needs them.
+      function chooseRandomPage() {
+        if (!requestedPages.size) return 1;
+        if (Number.isFinite(totalPages) && totalPages > 0) {
+          const remaining = [];
+          for (let page = 1; page <= totalPages; page++) {
+            if (!requestedPages.has(page)) remaining.push(page);
+          }
+          if (!remaining.length) return null;
+          return remaining[Math.floor(Math.random() * remaining.length)];
+        }
+        return requestedPages.size + 1;
+      }
+
+      // Randomly sample pages across the full channel, then mix four pages before showing any image.
       async function loadNextPage() {
         if (pageLoadPromise) return pageLoadPromise;
         if (!hasMorePages) return;
+
+        const pageNumber = chooseRandomPage();
+        if (!pageNumber) {
+          hasMorePages = false;
+          return;
+        }
 
         apiState = "loading";
         updateLoadingText();
         pageLoadPromise = (async () => {
           const url = new URL(ARENA_API);
-          url.searchParams.set("page", String(currentPage));
+          url.searchParams.set("page", String(pageNumber));
           url.searchParams.set("per", String(PAGE_SIZE));
 
           const payload = await fetchJson(url.href);
           const blocks = Array.isArray(payload.data) ? payload.data : [];
-          // This channel is the sole image source: skip links, text blocks and other non-image entries.
+          // Images only: video, media, link and text blocks are never eligible.
           const items = blocks
-            .filter(block => block && String(block.type || "").toLowerCase() === "image")
+            .filter(block => {
+              if (!block || String(block.type || "").trim().toLowerCase() !== "image") return false;
+              const image = block.image || {};
+              const mime = String(image.content_type || image.mime_type || image.contentType || "").toLowerCase();
+              return !mime.startsWith("video/");
+            })
             .map(toArchiveItem)
             .filter(item => item && item.imageUrl);
 
           const meta = payload.meta || {};
-          hasMorePages = meta.has_more_pages !== undefined
-            ? Boolean(meta.has_more_pages)
-            : Boolean(meta.next_page);
-          currentPage = Number(meta.next_page || (currentPage + 1));
+          requestedPages.add(pageNumber);
+          const reportedTotalPages = Number(meta.total_pages);
+          if (Number.isFinite(reportedTotalPages) && reportedTotalPages > 0) {
+            totalPages = reportedTotalPages;
+          }
+          hasMorePages = Number.isFinite(totalPages) && totalPages > 0
+            ? requestedPages.size < totalPages
+            : Boolean(meta.has_more_pages);
 
-          shuffle(items);
           candidatePool.push(...items);
+          randomBatchPagesLoaded++;
           apiState = candidatePool.length ? "ready" : (hasMorePages ? "ready" : "ended");
           lastError = null;
           updateLoadingText();
@@ -909,6 +942,26 @@
           throw error;
         } finally {
           pageLoadPromise = null;
+        }
+      }
+
+      async function prepareRandomBatch() {
+        if (randomBatchReady) return;
+        if (randomBatchPromise) return randomBatchPromise;
+
+        randomBatchPromise = (async () => {
+          while (randomBatchPagesLoaded < RANDOM_PAGES_PER_BATCH && hasMorePages) {
+            await loadNextPage();
+          }
+          shuffle(candidatePool);
+          randomBatchPagesLoaded = 0;
+          randomBatchReady = true;
+        })();
+
+        try {
+          await randomBatchPromise;
+        } finally {
+          randomBatchPromise = null;
         }
       }
 
@@ -930,24 +983,28 @@
       }
 
       async function fetchUsableItem() {
-        let emptyPagesScanned = 0;
-        while (emptyPagesScanned < MAX_EMPTY_PAGES_PER_WORKER) {
+        let emptyBatchesScanned = 0;
+        while (emptyBatchesScanned < MAX_EMPTY_PAGES_PER_WORKER) {
+          if (!randomBatchReady) {
+            if (!hasMorePages && !candidatePool.length) return null;
+            await prepareRandomBatch();
+            emptyBatchesScanned++;
+          }
+
           if (!candidatePool.length) {
+            randomBatchReady = false;
             if (!hasMorePages) return null;
-            await loadNextPage();
-            emptyPagesScanned++;
             continue;
           }
 
-          const item = candidatePool.shift();
-          if (!item) continue;
+          const item = candidatePool.pop();
+          if (!item || !item.imageUrl) continue;
           const key = item.id
             ? "arena:" + item.id
-            : (item.imageUrl || item.title + "|" + item.description);
+            : item.imageUrl;
           if (seenKeys.has(key)) continue;
 
-          // Queue the channel item immediately. Do not wait for a large image or GIF to decode.
-          // The card's text can render while its image downloads independently.
+          // Only validated image blocks enter the queue. Never queue Are.na video or media blocks.
           seenKeys.add(key);
           return item;
         }
