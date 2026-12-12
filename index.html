@@ -1072,7 +1072,77 @@
       .slide,.photo,.start-overlay,.window-control { transition:none; animation:none; }
     }
 
-  </style>
+  
+    /* ---------- Animated opening sequence: rotating Earth + staggered UI ---------- */
+    .start-overlay:not(.dismissed) .start-panel {
+      animation: earth-panel-arrive .72s cubic-bezier(.2,.78,.24,1) both;
+    }
+
+    .start-overlay:not(.dismissed) .earth-mark {
+      animation: earth-logo-arrive 1.15s cubic-bezier(.18,.82,.24,1) both;
+      transform-origin: 50% 50%;
+      backface-visibility: hidden;
+      will-change: opacity, transform;
+    }
+
+    .start-overlay:not(.dismissed) .brand {
+      animation: earth-text-arrive .68s .18s cubic-bezier(.2,.75,.25,1) both;
+    }
+
+    .start-overlay:not(.dismissed) .version-label {
+      animation: earth-text-arrive .56s .27s ease both;
+    }
+
+    .start-overlay:not(.dismissed) .start-actions .classic-button:first-child {
+      animation: earth-button-arrive .58s .34s cubic-bezier(.2,.75,.25,1) both;
+    }
+
+    .start-overlay:not(.dismissed) .start-actions .classic-button:last-child {
+      animation: earth-button-arrive .58s .46s cubic-bezier(.2,.75,.25,1) both;
+    }
+
+    .start-overlay:not(.dismissed) .start-sound-btn {
+      animation: earth-corner-arrive .5s .65s ease both;
+    }
+
+    @keyframes earth-panel-arrive {
+      from { opacity: .72; transform: translateY(12px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes earth-logo-arrive {
+      0% { opacity: 0; transform: translateY(22px) scale(.72) rotate(-9deg); }
+      68% { opacity: 1; transform: translateY(-3px) scale(1.035) rotate(1.5deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    }
+
+    @keyframes earth-text-arrive {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes earth-button-arrive {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes earth-corner-arrive {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .start-overlay:not(.dismissed) .start-panel,
+      .start-overlay:not(.dismissed) .earth-mark,
+      .start-overlay:not(.dismissed) .brand,
+      .start-overlay:not(.dismissed) .version-label,
+      .start-overlay:not(.dismissed) .start-actions .classic-button,
+      .start-overlay:not(.dismissed) .start-sound-btn {
+        animation: none;
+      }
+    }
+
+</style>
 </head>
 
 <body>
