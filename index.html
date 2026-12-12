@@ -544,7 +544,7 @@
           originalSource: "Original source",
           infoText: '<p><strong>Where does the archive come from?</strong></p>' +
             '<p>Items are loaded directly from the public <a href="https://www.are.na/chaski-_/wiki-poetics" target="_blank" rel="noopener">Wiki Poetics channel on Are.na</a>.</p>' +
-            '<p>The archive displays channel items as they appear, including available images and descriptions. Items without images can still appear as text cards.</p>' +
+            '<p>The archive uses image entries from the channel and displays their available descriptions. Non-image entries are skipped.</p>' +
             '<p>Press <strong>Space</strong> or the start button to begin. Use the arrow controls to move through the archive.</p>',
           langToggle: "AR"
         },
@@ -565,7 +565,7 @@
           originalSource: "المصدر الأصلي",
           infoText: '<p><strong>من أين تأتي عناصر الأرشيف؟</strong></p>' +
             '<p>تُحمّل العناصر مباشرة من <a href="https://www.are.na/chaski-_/wiki-poetics" target="_blank" rel="noopener">قناة Wiki Poetics العامة على Are.na</a>.</p>' +
-            '<p>يعرض الأرشيف عناصر القناة كما هي، بما فيها الصور والأوصاف المتاحة. والعناصر التي لا تحتوي على صور يمكن عرضها كبطاقات نصية.</p>' +
+            '<p>يعتمد الأرشيف على عناصر الصور في القناة ويعرض أوصافها المتاحة، مع تجاهل الروابط والعناصر النصية غير المصوّرة.</p>' +
             '<p>اضغط على زر البدء أو مفتاح المسافة. استخدم أزرار التنقل للانتقال بين الصور.</p>',
           langToggle: "EN"
         }
@@ -796,7 +796,11 @@
 
           const payload = await fetchJson(url.href);
           const blocks = Array.isArray(payload.data) ? payload.data : [];
-          const items = blocks.map(toArchiveItem);
+          // This channel is the sole image source: skip links, text blocks and other non-image entries.
+          const items = blocks
+            .filter(block => block && String(block.type || "").toLowerCase() === "image")
+            .map(toArchiveItem)
+            .filter(item => item && item.imageUrl);
 
           const meta = payload.meta || {};
           hasMorePages = meta.has_more_pages !== undefined
