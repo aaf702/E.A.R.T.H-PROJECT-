@@ -2133,9 +2133,92 @@
         advanceToNextItem();
       }
 
+      function animateEarthToCorner() {
+        const source = overlay.querySelector('.earth-mark');
+        const destination = document.querySelector('.footer-loading .signal-dot');
+        if (!source || !destination) return;
+
+        const from = source.getBoundingClientRect();
+        const to = destination.getBoundingClientRect();
+        if (!from.width || !from.height || !to.width || !to.height) return;
+
+        // Capture the globe's exact on-screen position, then animate a temporary copy.
+        source.getAnimations().forEach(animation => animation.cancel());
+        const clone = source.cloneNode(false);
+        clone.removeAttribute('id');
+        Object.assign(clone.style, {
+          position: 'fixed',
+          left: from.left + 'px',
+          top: from.top + 'px',
+          width: from.width + 'px',
+          height: from.height + 'px',
+          minWidth: '0',
+          minHeight: '0',
+          maxWidth: 'none',
+          maxHeight: 'none',
+          margin: '0',
+          padding: '0',
+          border: '0',
+          borderRadius: '50%',
+          boxShadow: 'none',
+          objectFit: 'contain',
+          transform: 'none',
+          transformOrigin: 'top left',
+          opacity: '1',
+          visibility: 'visible',
+          pointerEvents: 'none',
+          zIndex: '2147483647',
+          willChange: 'transform, opacity'
+        });
+
+        const dx = to.left - from.left;
+        const dy = to.top - from.top;
+        const sx = to.width / from.width;
+        const sy = to.height / from.height;
+        const overshootX = sx * 1.12;
+        const overshootY = sy * 1.12;
+
+        document.body.appendChild(clone);
+        source.style.visibility = 'hidden';
+        destination.style.opacity = '0';
+        destination.style.visibility = 'visible';
+
+        const flight = clone.animate([
+          {
+            transform: 'translate(0px, 0px) scale(1, 1)',
+            opacity: 1,
+            offset: 0
+          },
+          {
+            transform: 'translate(' + (dx * .82) + 'px, ' + (dy * .82) + 'px) scale(' + overshootX + ', ' + overshootY + ')',
+            opacity: 1,
+            offset: .78
+          },
+          {
+            transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + sx + ', ' + sy + ')',
+            opacity: 1,
+            offset: 1
+          }
+        ], {
+          duration: 1250,
+          easing: 'cubic-bezier(.22,.78,.22,1)',
+          fill: 'forwards'
+        });
+
+        const finishFlight = () => {
+          clone.remove();
+          source.style.visibility = '';
+          destination.style.opacity = '';
+          destination.style.visibility = '';
+        };
+        flight.addEventListener('finish', finishFlight, { once: true });
+        flight.addEventListener('cancel', finishFlight, { once: true });
+      }
+
       function startApp() {
         if (isPlaying) return;
         isPlaying = true;
+        animateEarthToCorner();
         overlay.classList.add('dismissed');
         audio.volume = 0.36;
         audio.play()
