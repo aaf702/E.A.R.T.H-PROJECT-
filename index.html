@@ -1142,6 +1142,82 @@
       }
     }
 
+
+    /* Globe travels from the exact centre into the left side of the Earth wordmark. */
+    .start-panel {
+      width: min(92%, 470px);
+      gap: 24px;
+      animation: none;
+    }
+    .brand-lockup {
+      width: 100%;
+      min-height: clamp(132px, 22vw, 190px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      overflow: visible;
+    }
+    .earth-mark {
+      flex: 0 0 auto;
+      width: clamp(112px, 22vw, 180px);
+      height: clamp(112px, 22vw, 180px);
+      margin: 0;
+      animation: earth-centre-to-side 1.55s cubic-bezier(.2,.78,.22,1) both;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    .brand-copy {
+      min-width: 0;
+      text-align: left;
+      opacity: 0;
+      animation: earth-wordmark-reveal .72s 1.02s ease-out forwards;
+    }
+    .brand {
+      white-space: nowrap;
+      margin: 0;
+      font-size: clamp(36px, 6vw, 58px);
+    }
+    .version-label { text-align: left; }
+    .start-actions {
+      opacity: 0;
+      animation: earth-controls-reveal .55s 1.48s ease-out forwards;
+    }
+    @keyframes earth-centre-to-side {
+      0% {
+        opacity: 1;
+        transform: translateX(calc(50vw - 50%)) scale(1.22);
+      }
+      58% {
+        opacity: 1;
+        transform: translateX(0) scale(1.04);
+      }
+      76% {
+        transform: translateX(-3px) scale(.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    @keyframes earth-wordmark-reveal {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes earth-controls-reveal {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 560px) {
+      .start-panel { width: min(94%, 390px); gap: 20px; }
+      .brand-lockup { gap: 8px; min-height: 118px; }
+      .earth-mark { width: clamp(100px, 29vw, 140px); height: clamp(100px, 29vw, 140px); }
+      .brand { font-size: clamp(32px, 9vw, 46px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .earth-mark, .brand-copy, .start-actions { animation: none; opacity: 1; transform: none; }
+    }
+
 </style>
 </head>
 
@@ -1235,9 +1311,13 @@
 
       <div class="start-overlay" id="start-overlay">
         <div class="start-panel">
-          <img src="./Earth.gif" alt="Earth" class="earth-mark" aria-hidden="true">
-          <h1 class="brand" id="start-brand">Earth</h1>
-          <div class="version-label">v2.26.11.25.13.47</div>
+          <div class="brand-lockup">
+            <img src="./Earth.gif" alt="Earth" class="earth-mark" aria-hidden="true">
+            <div class="brand-copy">
+              <h1 class="brand" id="start-brand">Earth</h1>
+              <div class="version-label">v2.26.11.25.13.47</div>
+            </div>
+          </div>
           <div class="start-actions">
             <button class="classic-button start-btn" id="play-btn" type="button">Start</button>
             <button class="classic-button credits-btn" id="credits-btn" type="button">Credits</button>
