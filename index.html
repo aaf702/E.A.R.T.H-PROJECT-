@@ -1292,6 +1292,44 @@
       .action-btns { transition: none; }
     }
 
+
+    /* Keep the actual photograph visible inside the reference-style frame. */
+    .wiki-card { width: min(74%, 620px); max-width: min(74%, 620px); }
+    .photo-wrap {
+      width: 100%;
+      min-height: clamp(170px, 30vh, 320px);
+      max-height: min(42vh, 370px);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(217,218,215,.54));
+    }
+    .photo {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: min(42vh, 370px);
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity .24s ease;
+    }
+    .photo-wrap.image-loaded .photo { opacity: 1; }
+    .image-load-message {
+      color: #858b8a;
+      font: 600 10px/1.4 ui-monospace, Menlo, Consolas, monospace;
+      letter-spacing: .12em;
+    }
+    .photo-wrap.image-failed {
+      border: 1px solid rgba(120,130,130,.16);
+      background: rgba(230,229,226,.76);
+    }
+    @media (max-width: 560px) {
+      .wiki-card { width: min(84%, 500px); max-width: min(84%, 500px); }
+      .photo-wrap { min-height: clamp(150px, 28vh, 260px); }
+      .photo { max-height: min(38vh, 330px); }
+    }
+
 </style>
 </head>
 
