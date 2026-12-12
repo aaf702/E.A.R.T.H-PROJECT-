@@ -1356,6 +1356,101 @@
       .archive-meta { padding-top: 8px; }
     }
 
+
+
+    /* ---------- Reference intro: globe centred, then flies to the bottom corner on Start ---------- */
+    .start-overlay:not(.dismissed) .start-panel {
+      width: min(92%, 470px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 3vh, 26px);
+      animation: none !important;
+    }
+
+    .start-overlay:not(.dismissed) .brand-lockup {
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      overflow: visible;
+    }
+
+    /* Start screen: globe sits in the visual centre above the wordmark. */
+    .start-overlay:not(.dismissed) .earth-mark {
+      display: block;
+      flex: 0 0 auto;
+      width: clamp(150px, 27vh, 220px);
+      height: clamp(150px, 27vh, 220px);
+      max-width: 70vw;
+      max-height: 34vh;
+      margin: 0;
+      opacity: 1 !important;
+      visibility: visible;
+      transform: none !important;
+      animation: none !important;
+      transform-origin: center center;
+      will-change: auto;
+    }
+
+    .start-overlay:not(.dismissed) .brand-copy {
+      min-width: 0;
+      width: 100%;
+      text-align: center;
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+
+    .start-overlay:not(.dismissed) .brand {
+      margin: 0;
+      text-align: center;
+    }
+
+    .start-overlay:not(.dismissed) .version-label {
+      margin-top: 3px;
+      text-align: center;
+      opacity: 1 !important;
+      animation: none !important;
+    }
+
+    .start-overlay:not(.dismissed) .start-actions {
+      width: min(100%, 256px);
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+
+    /* The source globe is cloned at its exact centred position by animateEarthToCorner().
+       The clone then travels to the small animated globe beside Loading in the footer. */
+    .start-overlay.dismissed .start-panel,
+    .start-overlay.dismissed .brand-lockup,
+    .start-overlay.dismissed .brand-copy,
+    .start-overlay.dismissed .start-actions,
+    .start-overlay.dismissed .start-sound-btn {
+      pointer-events: none;
+    }
+
+    @media (max-width: 560px) {
+      .start-overlay:not(.dismissed) .start-panel {
+        width: min(94%, 390px);
+        gap: 20px;
+      }
+      .start-overlay:not(.dismissed) .earth-mark {
+        width: clamp(142px, 30vh, 194px);
+        height: clamp(142px, 30vh, 194px);
+        max-width: 72vw;
+        max-height: 32vh;
+      }
+      .start-overlay:not(.dismissed) .brand {
+        font-size: clamp(39px, 10vw, 54px);
+      }
+    }
+
 </style>
 </head>
 
