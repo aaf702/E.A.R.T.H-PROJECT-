@@ -1352,7 +1352,8 @@
         document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
         document.getElementById("page-title").textContent = s.title;
         document.getElementById("start-brand").textContent = s.brand;
-        document.getElementById("start-subtitle").innerHTML = s.subtitle;
+        const startSubtitle = document.getElementById("start-subtitle");
+        if (startSubtitle) startSubtitle.innerHTML = s.subtitle;
         playButton.textContent = s.startBtn;
         langLabel.textContent = s.langToggle;
         document.getElementById("modal-saved-title").textContent = s.savedModalTitle;
